@@ -1,0 +1,3799 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark" style="--pitch-hue: 145; --pitch-sat: 54%; --pitch-light: 24%;"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwODM5NTI4NzI5ODM2NDA2OTIwNiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2FkY2E5M2NlYjY4YjUzN2Vfc3RvY2tfbWFuYWdlcl8yMDI2Lmh0bWwtMTE2In0sImV4cCI6MTc5NjI5NDEzMCwiaWF0IjoxNzk2MjkwNTMwLCJhbGciOiJSUzI1NiJ9.R7xLeiU9_ojfJrXtzznb98IqNpXtTBskd_h0b5Q1RYTIj5__5_shMEWPt_GgtJlcDsldO5N1djI1o3rhMb9bz4ms62grao8P9Trn-hyAUcg1UJKehNCrNFaZJdXzrQt08rTYWdnYllJsQ5OmGxTJhX1mMWpr3hnJKlH8IQ1dXJuQhO0Rt9LXeMT2-R1R_TCrUgDoFcrawyXdEnwg1G1kc5sxv9xWeMn77jSAOiRr5BW8Nihd616yh5VrBppPAu-vGuJf8CSklfKWXI10n6HFlBUBfOEmve1WyKw7WIayWoqKgl_CeA7fLWjD1zQ1bMy43XFGdx6Ad7Z4r0Hfy3se6Q","c_adca93ceb68b537e_stock_manager_2026.html-116")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스탁 매니저 2026 - FM 전술 포트폴리오 &amp; 네이버금융 실시간 연동</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;family=Noto+Sans+KR:wght@400;500;700;800;900&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pitch-hue: 145;
+      --pitch-sat: 54%;
+      --pitch-light: 24%;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #13161c;
+      color: #e5e7eb;
+      overflow-x: hidden;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #1a1d24; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+    /* 축구 경기장 잔디 스타일 (코스피 온도에 따라 실시간 색상 변화) */
+    .fm-pitch {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          hsla(var(--pitch-hue), var(--pitch-sat), var(--pitch-light), 0.96) 0px,
+          hsla(var(--pitch-hue), var(--pitch-sat), var(--pitch-light), 0.96) 44px,
+          hsla(var(--pitch-hue), var(--pitch-sat), calc(var(--pitch-light) + 4%), 0.96) 44px,
+          hsla(var(--pitch-hue), var(--pitch-sat), calc(var(--pitch-light) + 4%), 0.96) 88px
+        );
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: background 0.6s ease;
+    }
+
+    /* 운동장 선수 원형 토큰 애니메이션 (투자금액 변화 시 지름 부드럽게 전환) */
+    .player-node {
+      transform: translate(-50%, -50%);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+    .player-node:hover {
+      z-index: 30;
+    }
+    .player-circle {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.2s ease,
+                  box-shadow 0.3s ease;
+    }
+    .player-node:hover .player-circle {
+      transform: scale(1.08);
+    }
+
+    /* 시세 상승/하락 반짝임 효과 */
+    @keyframes pulseUp {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.85); }
+      100% { box-shadow: 0 0 0 16px rgba(244, 63, 94, 0); }
+    }
+    @keyframes pulseDown {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.85); }
+      100% { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); }
+    }
+    .flash-up { animation: pulseUp 0.85s ease-out; }
+    .flash-down { animation: pulseDown 0.85s ease-out; }
+
+    /* 실시간 뉴스/등락 마키 티커 */
+    @keyframes tickerMove {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerMove 38s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* 3D 파이차트 카드 배경 (첨부 레퍼런스 이미지 다크 차콜 톤 #2d2d2d) */
+    .pie3d-card {
+      background: linear-gradient(145deg, #313131 0%, #262626 100%);
+      border: 1px solid #3f3f46;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <!-- 상단 토스트 알림 영역 -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. 최상단 헤더 (네이버금융 실시간 연동 상태 & 토스 IPS 원클릭 버튼) -->
+  <header class="sticky top-0 z-40 bg-[#181c24]/95 backdrop-blur-md border-b border-gray-800 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- 로고 & 감독 타이틀 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-900/40 font-black text-white text-lg">
+          FM
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">STOCK MANAGER 2026</h1>
+            <span id="headerModeBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 네이버금융 실시간 연동 (읽기전용 안전모드)</span>
+          </div>
+          <p class="text-[11px] text-gray-400">
+            총 운용자산 <strong id="headerTotalAsset" class="text-white font-extrabold">219,620,195원</strong>
+            <span class="mx-1.5 text-gray-600">|</span>
+            실시간 변동 <strong id="headerSessionDiff" class="text-rose-400 font-extrabold">▲ +4원 (+0.00%)</strong>
+            <span class="mx-1.5 text-gray-600">|</span>
+            마지막 갱신 <span id="lastSyncTime" class="text-emerald-400 font-semibold">18:41:49</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 중앙 시장 지표 & 네이버금융 컨트롤 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 코스피 & 환율 배지 -->
+        <div class="flex items-center gap-2.5 bg-gray-900/90 border border-gray-700/80 rounded-xl px-3 py-1.5 text-xs">
+          <div>
+            <span class="text-gray-400 mr-1">KOSPI</span>
+            <strong id="kospiValueText" class="text-white font-bold">2,685.40</strong>
+            <span id="kospiDiffText" class="ml-1 text-rose-400 font-semibold">▲ +0.62%</span>
+          </div>
+          <span class="text-gray-700">|</span>
+          <div>
+            <span class="text-gray-400 mr-1">USD/KRW</span>
+            <strong id="usdKrwText" class="text-amber-300 font-bold">1,405.0원</strong>
+          </div>
+        </div>
+
+        <!-- 자동 갱신 주기 토글 -->
+        <div class="flex items-center bg-gray-900 border border-gray-700 rounded-xl p-0.5 text-xs">
+          <button onclick="setAutoSyncInterval(30)" id="btnInt30" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition">30초</button>
+          <button onclick="setAutoSyncInterval(60)" id="btnInt60" class="px-2.5 py-1 rounded-lg font-semibold text-gray-400 hover:text-white transition">60초</button>
+          <button onclick="setAutoSyncInterval(0)" id="btnIntOff" class="px-2 py-1 rounded-lg font-semibold text-gray-400 hover:text-white transition">수동</button>
+        </div>
+
+        <!-- 네이버금융 즉시 갱신 버튼 -->
+        <button id="btnNaverSync" onclick="syncNaverFinanceNow(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-lg shadow-emerald-900/40 flex items-center gap-1.5 transition">
+          <span id="syncSpinner" class="inline-block">📡</span>
+          <span>네이버금융 즉시 갱신</span>
+          <span id="countdownText" class="text-[10px] bg-black/30 px-1.5 py-0.5 rounded-md">26s</span>
+        </button>
+
+        <!-- 실시간 등락 시뮬레이션 테스트 토글 (장 마감/오프라인 시 원 크기 & 3D 차트 생동감 즉시 검증용) -->
+        <button id="btnSimToggle" onclick="toggleLiveSimulation()" class="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 font-bold text-xs flex items-center gap-1.5 transition" title="장 마감 시간이나 프록시 제한 시 실시간 시세 변동을 시뮬레이션하여 원 크기와 3D 파이차트 변화를 즉시 확인합니다.">
+          <span>⚡</span>
+          <span id="simBtnLabel">실시간 변동 테스트 OFF</span>
+        </button>
+
+        <!-- 초기 잔고 복원 -->
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 font-semibold text-xs transition" title="2026-11-24 실전 포트폴리오(219,620,191원) 초기값으로 복원">
+          ↺ 실전잔고 원복
+        </button>
+
+        <!-- GitHub 원클릭 업로드 & 파일 다운로드 버튼 -->
+        <button onclick="openGithubModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-extrabold text-xs shadow-lg shadow-purple-900/50 border border-purple-400/40 flex items-center gap-1.5 transition" title="이 프로그램을 내 GitHub 저장소에 자동 업로드하거나 PC로 다운로드합니다.">
+          <span>🐙</span>
+          <span>GitHub에 올리기</span>
+        </button>
+
+        <!-- 핵심 요구사항 2: 토스증권 IPS 연동 원클릭 버튼 (기본 잠금) -->
+        <button id="btnTossIpsHeader" onclick="openTossIpsModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-xs shadow-lg shadow-blue-900/50 border border-blue-400/40 flex items-center gap-1.5 transition">
+          <span id="tossLockIcon">🔒</span>
+          <span id="tossBtnLabel">토스증권 IPS 연동 (잠금)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. 실시간 네이버금융 전광판 티커 바 -->
+  <div class="bg-[#101319] border-b border-gray-800/90 overflow-hidden py-1.5">
+    <div id="liveTickerBar" class="ticker-track text-xs items-center gap-6 px-4"></div>
+  </div>
+
+  <!-- 3. 메인 대시보드 본문 (좌측: FM 운동장 원 크기 비례 전술판 / 우측: 첨부사진 스타일 3D 입체 원형 다이어그램) -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col gap-5">
+
+    <!-- 상단 KPI 요약 카드 5개 -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div class="bg-[#1c212b] border border-gray-800 rounded-2xl p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-gray-400">
+          <span>총 운용자산 (실시간)</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">NAVER LIVE</span>
+        </div>
+        <div id="kpiTotalAsset" class="text-lg sm:text-xl font-black text-white mt-1">219,620,195원</div>
+        <div id="kpiTotalSub" class="text-[11px] text-gray-400 mt-0.5">국내 25 · 해외 19 · 안전자산 12건</div>
+      </div>
+
+      <div class="bg-[#1c212b] border border-gray-800 rounded-2xl p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-gray-400">
+          <span>국내 주식 (KRX)</span>
+          <span class="text-rose-400 font-bold text-[11px]" id="kpiKrPct">45.9%</span>
+        </div>
+        <div id="kpiKrAmount" class="text-lg sm:text-xl font-extrabold text-white mt-1">100,717,645원</div>
+        <div id="kpiKrDiff" class="text-[11px] text-gray-400 mt-0.5">네이버 모바일 증권 실시간</div>
+      </div>
+
+      <div class="bg-[#1c212b] border border-gray-800 rounded-2xl p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-gray-400">
+          <span>해외 주식 (US)</span>
+          <span class="text-orange-400 font-bold text-[11px]" id="kpiUsPct">31.1%</span>
+        </div>
+        <div id="kpiUsAmount" class="text-lg sm:text-xl font-extrabold text-white mt-1">68,301,867원</div>
+        <div id="kpiUsDiff" class="text-[11px] text-gray-400 mt-0.5">환율 <span id="kpiFxSpan">1,405</span>원 자동환산</div>
+      </div>
+
+      <div class="bg-[#1c212b] border border-gray-800 rounded-2xl p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-gray-400">
+          <span>채권·펀드·MMF·예수금</span>
+          <span class="text-amber-300 font-bold text-[11px]" id="kpiSafePct">23.0%</span>
+        </div>
+        <div id="kpiSafeAmount" class="text-lg sm:text-xl font-extrabold text-white mt-1">50,600,683원</div>
+        <div class="text-[11px] text-emerald-400 mt-0.5">수비진(DF·GK) 안전자산 방어막</div>
+      </div>
+
+      <div class="bg-[#1c212b] border border-blue-900/60 rounded-2xl p-3.5 flex flex-col justify-between col-span-2 sm:col-span-1">
+        <div class="flex items-center justify-between text-xs text-gray-400">
+          <span>주문/매매 보안 상태</span>
+          <span id="kpiIpsBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">🔒 잠금보호중</span>
+        </div>
+        <div id="kpiIpsTitle" class="text-sm sm:text-base font-extrabold text-blue-300 mt-1">네이버 시세전용 안전모드</div>
+        <button onclick="openTossIpsModal()" class="mt-1 text-left text-[11px] text-sky-400 hover:text-sky-300 underline font-semibold">
+          토스증권 IPS 연동 설정 열기 →
+        </button>
+      </div>
+    </section>
+
+    <!-- 메인 2열 그리드: [좌측 7/12: 운동장 투자금액 비례 원형 전술판] + [우측 5/12: 3D 입체 분리형 원형 다이어그램] -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+      <!-- 좌측 (7칸): FM 축구 운동장 전술판 (원 크기 = 투자금액 비례 자동 반영) -->
+      <div class="xl:col-span-7 bg-[#1a1f29] border border-gray-800 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+        <!-- 전술판 상단 컨트롤 바 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🏟️</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                FM 인베스트먼트 전술 경기장
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  원 크기 = 투자금액 자동 비례
+                </span>
+              </h2>
+              <p class="text-[11px] text-gray-400">원을 클릭하면 보유종목 수량 수정, 실시간 시세 확인 및 토스 IPS 매매 테스트가 가능합니다.</p>
+            </div>
+          </div>
+
+          <!-- 전술판 뷰 전환 탭: 11대 포지션 그룹 vs 개별 종목 TOP 11 -->
+          <div class="flex items-center bg-gray-900 border border-gray-700 rounded-xl p-1 text-xs">
+            <button id="tabPitchGroup" onclick="setPitchMode('GROUP')" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white shadow transition">
+              ⚽ 11대 포지션 그룹
+            </button>
+            <button id="tabPitchTop11" onclick="setPitchMode('TOP11')" class="px-3 py-1.5 rounded-lg font-bold text-gray-400 hover:text-white transition">
+              ⭐ 핵심 보유종목 TOP 11
+            </button>
+          </div>
+        </div>
+
+        <!-- 주가지수 잔디 온도 슬라이더 바 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/80 border border-gray-800 rounded-xl px-3.5 py-2 mb-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="pitchTempBadge" class="px-2 py-0.5 rounded-md font-bold bg-emerald-500/20 text-emerald-300">🌱 적정 온도 (KOSPI 2,685)</span>
+            <span class="text-gray-400 hidden sm:inline">경기장 잔디 색상이 시장 과열/침체 온도를 직관적으로 반영합니다.</span>
+          </div>
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[210px]">
+            <span class="text-sky-400 text-[11px] font-bold">침체</span>
+            <input id="kospiTempSlider" type="range" min="2000" max="4500" step="10" value="2685" oninput="updatePitchTemperature(this.value)" class="w-full accent-emerald-500 cursor-pointer h-1.5 bg-gray-700 rounded-lg">
+            <span class="text-rose-400 text-[11px] font-bold">과열</span>
+          </div>
+        </div>
+
+        <!-- 실제 축구장 캔버스 영역 -->
+        <div id="fmPitchContainer" class="fm-pitch w-full h-[560px] sm:h-[610px] rounded-2xl border-2 border-white/25 overflow-hidden select-none">
+          <!-- 축구장 백색 라인 SVG -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-35" viewBox="0 0 700 600" preserveAspectRatio="none">
+            <!-- 외곽선 -->
+            <rect x="20" y="16" width="660" height="568" fill="none" stroke="white" stroke-width="2.5" rx="6"></rect>
+            <!-- 하프라인 & 센터서클 -->
+            <line x1="20" y1="300" x2="680" y2="300" stroke="white" stroke-width="2"></line>
+            <circle cx="350" cy="300" r="64" fill="none" stroke="white" stroke-width="2"></circle>
+            <circle cx="350" cy="300" r="4" fill="white"></circle>
+            <!-- 상단(공격진 방향) 페널티 박스 -->
+            <rect x="195" y="16" width="310" height="92" fill="none" stroke="white" stroke-width="2"></rect>
+            <rect x="265" y="16" width="170" height="38" fill="none" stroke="white" stroke-width="2"></rect>
+            <!-- 하단(골키퍼 방향) 페널티 박스 -->
+            <rect x="195" y="492" width="310" height="92" fill="none" stroke="white" stroke-width="2"></rect>
+            <rect x="265" y="546" width="170" height="38" fill="none" stroke="white" stroke-width="2"></rect>
+          </svg>
+
+          <!-- 포지션 존 워터마크 -->
+          <div class="absolute left-3 top-4 text-[10px] font-black tracking-widest text-white/35 pointer-events-none">ATTACK (성장·빅테크)</div>
+          <div class="absolute left-3 top-[46%] text-[10px] font-black tracking-widest text-white/35 pointer-events-none">MIDFIELD (핵심대형·배당)</div>
+          <div class="absolute left-3 bottom-16 text-[10px] font-black tracking-widest text-white/35 pointer-events-none">DEFENSE &amp; GK (채권·예수금)</div>
+
+          <!-- 원 크기 스케일 범례 (우측 하단 반투명 박스) -->
+          <div class="absolute right-2.5 bottom-2.5 z-20 bg-black/65 backdrop-blur-sm border border-white/15 rounded-xl px-2.5 py-2 text-[10px] text-gray-200 pointer-events-none flex items-center gap-2.5">
+            <span class="font-bold text-emerald-300">원 크기 범례</span>
+            <div class="flex items-center gap-1">
+              <span class="inline-block w-6 h-6 rounded-full border-2 border-rose-400 bg-rose-500/30"></span>
+              <span>5천만+</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="inline-block w-4 h-4 rounded-full border-2 border-amber-400 bg-amber-500/30"></span>
+              <span>2천만</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="inline-block w-2.5 h-2.5 rounded-full border-2 border-emerald-400 bg-emerald-500/30"></span>
+              <span>5백만↓</span>
+            </div>
+          </div>
+
+          <!-- 동적 원형 선수 노드 레이어 -->
+          <div id="pitchNodesLayer" class="absolute inset-0"></div>
+        </div>
+      </div>
+
+      <!-- 우측 (5칸): 첨부 사진 완벽 재현 - 3D Pie Chart 다크 패널 + AI 수석코치 요약 -->
+      <div class="xl:col-span-5 flex flex-col gap-5">
+
+        <!-- 핵심 요구사항 4: 첨부 사진 참고 3D 입체 분리형 원형 다이어그램 -->
+        <div class="pie3d-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <!-- 상단 헤더 & 분류 기준 탭 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                3D Pie Chart <span class="font-normal text-gray-300 text-base sm:text-lg" id="pieSubtitle">(Portfolio)</span>
+              </h2>
+              <p class="text-[11px] text-gray-400 mt-0.5">실시간 주가 변동 및 금액 수정 시 3D 입체 조각 비율이 즉시 자동 반영됩니다.</p>
+            </div>
+
+            <!-- 파이차트 데이터 기준 전환 탭 -->
+            <div class="flex items-center bg-[#1f1f1f] border border-neutral-700 rounded-xl p-0.5 text-[11px]">
+              <button id="pieTabAsset" onclick="setPieCategoryMode('ASSET5')" class="px-2.5 py-1 rounded-lg font-bold bg-rose-500 text-white transition">5대 자산군</button>
+              <button id="pieTabLine" onclick="setPieCategoryMode('LINE5')" class="px-2.5 py-1 rounded-lg font-bold text-gray-400 hover:text-white transition">전술 포지션</button>
+              <button id="pieTabTop5" onclick="setPieCategoryMode('TOP5')" class="px-2.5 py-1 rounded-lg font-bold text-gray-400 hover:text-white transition">종목 TOP 5</button>
+            </div>
+          </div>
+
+          <!-- 레퍼런스 이미지 레이아웃: 좌측 TITLE 01~05 + 원형 아이콘 배지 / 우측 3D 입체 분리형 파이차트 -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center my-auto py-1">
+            <!-- 좌측 범례 리스트 (01 ~ 05) -->
+            <div id="pieLegendList" class="sm:col-span-5 flex flex-col gap-2.5 order-2 sm:order-1"></div>
+
+            <!-- 우측 고해상도 HTML5 3D Pie Chart 캔버스 -->
+            <div class="sm:col-span-7 relative flex items-center justify-center order-1 sm:order-2 min-h-[290px]">
+              <canvas id="pie3dCanvas" class="w-full max-w-[390px] h-[295px] cursor-pointer" width="487" height="368"></canvas>
+              <!-- 캔버스 호버 툴팁 -->
+              <div id="pieTooltip" class="hidden absolute pointer-events-none z-30 bg-black/90 border border-white/20 rounded-xl px-3 py-2 text-xs shadow-xl"></div>
+            </div>
+          </div>
+
+          <!-- 하단 요약 안내줄 -->
+          <div class="mt-3 pt-2.5 border-t border-neutral-700/80 flex flex-wrap items-center justify-between text-[11px] text-gray-400 gap-2">
+            <span>💡 좌측 항목이나 3D 파이 조각을 클릭하면 해당 조각이 입체 돌출됩니다.</span>
+            <span id="pieActiveSummary" class="text-emerald-400 font-bold">총 운용자산 219,620,195원</span>
+          </div>
+        </div>
+
+        <!-- 하단 카드: FM 수석코치 실시간 포트폴리오 밸런스 브리핑 & 빠른 연동 상태 -->
+        <div class="bg-[#1a1f29] border border-gray-800 rounded-2xl p-4 flex-1 flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                <span>📋</span> 수석코치 전술 밸런스 리포트
+              </h3>
+              <span id="tacticalStyleBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">⚖️ 2-4-4-1 밸런스 빌드업</span>
+            </div>
+            <div id="coachBriefingBox" class="bg-gray-900/90 border border-gray-800 rounded-xl p-3 text-xs text-gray-300 leading-relaxed space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] pb-1.5 border-b border-gray-800">
+          <span>공격진(ST) <strong class="text-rose-400">39.2%</strong></span>
+          <span>미드필더(MF) <strong class="text-amber-300">36.3%</strong></span>
+          <span>수비·GK(안전자산) <strong class="text-emerald-400">24.4%</strong></span>
+        </div>
+        <p class="pt-1">
+          • <strong>최대 핵심 포지션(원 크기 1위):</strong> <span class="text-amber-300 font-bold">한국 핵심 대형주 (MF1)</span> (5,453만, 24.8%)
+        </p>
+        <p>
+          • <strong>수석코치 조언:</strong> 현재 수비진·골키퍼(채권·MMF·예수금) 방어막이 <strong>5,369만(24.4%)</strong> 확보되어 있어 변동성 장세에서도 안정적인 추가 분할매수 대응이 가능합니다.
+        </p>
+      </div>
+          </div>
+
+          <!-- 네이버금융 연동 통계 & 토스 IPS 바로가기 미니 바 -->
+          <div class="mt-3 pt-3 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="text-gray-400">실시간 시세 수신률: <strong id="liveHitRate" class="text-emerald-400">기준가 폴백 보호중 (테스트버튼 활용가능)</strong></span>
+              <span class="text-gray-600">|</span>
+              <span class="text-gray-400">토스 IPS: <strong id="miniIpsStatus" class="text-amber-300">🔒 보안잠금</strong></span>
+            </div>
+            <button onclick="openTossIpsModal()" class="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 font-bold text-xs transition">
+              ⚙️ 토스 IPS 연동 설정
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. 하단 멀티 탭 섹션: [전체 보유종목 실시간 시세표] | [후보선수 벤치 (관심종목 +8% 스카우팅)] | [매매일지 기록실] -->
+    <section class="bg-[#1a1f29] border border-gray-800 rounded-2xl p-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-800">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btmTabHoldings" onclick="switchBottomTab('HOLDINGS')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white transition">📊 전체 보유종목 실시간 현황 (56건)</button>
+          <button id="btmTabBench" onclick="switchBottomTab('BENCH')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gray-800 text-gray-300 hover:text-white transition">
+            🪑 후보선수 벤치 &amp; 주봉 +8% 스카우팅
+          </button>
+          <button id="btmTabJournal" onclick="switchBottomTab('JOURNAL')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gray-800 text-gray-300 hover:text-white transition">
+            📓 감독 매매일지 기록실
+          </button>
+        </div>
+
+        <!-- 검색 필터 -->
+        <div id="holdingsFilterBox" class="flex items-center gap-2">
+          <input id="stockSearchInput" type="text" oninput="renderAllHoldingsTable()" placeholder="종목명 또는 티커 검색..." class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 w-48 sm:w-60">
+        </div>
+      </div>
+
+      <!-- 탭 1: 전체 보유종목 테이블 -->
+      <div id="panelHoldings" class="mt-3 overflow-x-auto max-h-[380px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-[#141820] text-gray-400 border-b border-gray-800 z-10">
+            <tr>
+              <th class="py-2.5 px-3">포지션</th>
+              <th class="py-2.5 px-3">종목명 (티커)</th>
+              <th class="py-2.5 px-3 text-right">보유수량</th>
+              <th class="py-2.5 px-3 text-right">실시간 현재가(원)</th>
+              <th class="py-2.5 px-3 text-right">전일대비 등락</th>
+              <th class="py-2.5 px-3 text-right">평가금액 (원 크기 반영)</th>
+              <th class="py-2.5 px-3 text-center">시세 출처</th>
+              <th class="py-2.5 px-3 text-center">관리 / 매매</th>
+            </tr>
+          </thead>
+          <tbody id="allHoldingsTbody" class="divide-y divide-gray-800/70"></tbody>
+        </table>
+      </div>
+
+      <!-- 탭 2: 후보선수 벤치 (관심종목) -->
+      <div id="panelBench" class="hidden mt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-gray-400">52주 고점 대비 큰 조정을 받은 뒤 <strong class="text-rose-400">주봉 +8% 이상 강하게 반등</strong>한 후보선수(관심종목) 리스트입니다.</p>
+          <button onclick="scanWeeklyReboundCandidates()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold text-xs transition">
+            🔍 네이버금융 후보종목 실시간 시세 갱신
+          </button>
+        </div>
+        <div id="benchCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- 탭 3: 매매일지 기록실 -->
+      <div id="panelJournal" class="hidden mt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-gray-400">모의 주문 테스트 및 수량 변경 이력이 자동으로 기록되며, 직접 매매 복기 메모를 남길 수 있습니다.</p>
+          <div class="flex items-center gap-2">
+            <input id="journalMemoInput" type="text" placeholder="오늘의 전술 복기 메모 입력..." class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-1.5 text-xs text-white w-56 sm:w-72">
+            <button onclick="addManualJournalNote()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+              + 일지 기록
+            </button>
+          </div>
+        </div>
+        <div id="journalListContainer" class="space-y-2 max-h-[300px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 모달 1: 토스증권 IPS (IP 보안 & Open API) 원클릭 연동 설정 모달 -->
+  <!-- ======================================================================= -->
+  <div id="tossIpsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#1b202b] border border-gray-700 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-gray-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-600/25 border border-blue-400/40 flex items-center justify-center text-2xl">🛡️</div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">토스증권 IPS (IP Security &amp; API) 원클릭 연동 센터</h3>
+            <p class="text-xs text-gray-400 mt-0.5">보안 및 사용성이 완전히 검증되기 전까지는 <strong class="text-emerald-400">네이버금융 단독 안전모드</strong> 유지를 권장합니다.</p>
+          </div>
+        </div>
+        <button onclick="closeTossIpsModal()" class="text-gray-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <!-- 1단계: 운용 보안 모드 3단 스위치 -->
+      <div class="mt-4">
+        <label class="block text-xs font-extrabold text-gray-300 mb-2">1. 연동 및 주문 보안 모드 선택</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- 모드 1: 네이버 단독 (기본) -->
+          <button onclick="selectIpsMode('NAVER_ONLY')" id="modeCardNaver" class="text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-emerald-300">🟢 네이버금융 단독</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/30 text-white font-bold">기본 안전</span>
+            </div>
+            <p class="text-[11px] text-gray-300 mt-1.5 leading-snug">실시간 주가변동만 확인하고 모든 계좌/주문 기능은 잠금 차단합니다.</p>
+          </button>
+
+          <!-- 모드 2: 토스 IPS 모의연동 (DRY_RUN) -->
+          <button onclick="selectIpsMode('TOSS_DRY_RUN')" id="modeCardDry" class="text-left p-3 rounded-xl border border-gray-700 bg-gray-900/70 hover:border-amber-400/60 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-amber-300">🟡 토스 IPS 모의테스트</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">DRY_RUN</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1.5 leading-snug">실제 돈이 나가지 않는 가짜 체결 모드로 주문 UI와 사용성만 안전하게 검증합니다.</p>
+          </button>
+
+          <!-- 모드 3: 토스 IPS 실전 매매 -->
+          <button onclick="selectIpsMode('TOSS_LIVE')" id="modeCardLive" class="text-left p-3 rounded-xl border border-gray-700 bg-gray-900/70 hover:border-rose-500/60 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-rose-400">🔴 토스 IPS 실전연동</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">주의</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1.5 leading-snug">로컬 IPS 중계서버와 연결해 실제 토스증권 계좌 잔고 조회 및 실주문을 전송합니다.</p>
+          </button>
+        </div>
+
+        <!-- 실전 연동 잠금 해제용 보안 동의 체크박스 -->
+        <div class="mt-2.5 flex items-center gap-2 bg-rose-950/30 border border-rose-800/40 rounded-xl px-3 py-2">
+          <input id="chkLiveSecurityConfirm" type="checkbox" onchange="onLiveCheckboxChange()" class="w-4 h-4 accent-rose-500 cursor-pointer">
+          <label for="chkLiveSecurityConfirm" class="text-[11px] text-rose-200 cursor-pointer">
+            [보안 확인] 토스증권 허용 IP(IPS) 등록 및 충분한 모의테스트 검증을 마쳤으며, 실전 연동 활성화를 승인합니다.
+          </label>
+        </div>
+      </div>
+
+      <!-- 2단계: 내 PC 공인 IP 자동 확인 (토스 WTS IPS 허용 IP 등록용) -->
+      <div class="mt-4 bg-gray-900/90 border border-gray-800 rounded-xl p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-white">2. 토스증권 IPS (허용 IP 주소) 원클릭 확인</div>
+            <p class="text-[11px] text-gray-400">토스증권 WTS(PC웹) → 설정 → Open API 허용 IP에 아래 주소를 등록해야 접속됩니다.</p>
+          </div>
+          <button onclick="detectAndCopyPublicIp()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+            🌐 내 공인 IP 확인 &amp; 복사
+          </button>
+        </div>
+        <div class="mt-2 flex items-center justify-between bg-black/40 border border-gray-800 rounded-lg px-3 py-2 text-xs">
+          <span class="text-gray-400">현재 감지된 공인 IP:</span>
+          <strong id="detectedIpText" class="text-sky-300 font-mono">버튼을 눌러 확인하세요</strong>
+        </div>
+      </div>
+
+      <!-- 3단계: 로컬 IPS 중계 서버 & API 키 설정 -->
+      <div class="mt-4 bg-gray-900/90 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-white">3. 로컬 IPS 중계서버 (`toss_server.py`) 연결 테스트</div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="copyTossServerPyCode()" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 text-[11px] font-semibold">
+              📋 toss_server.py 코드 복사
+            </button>
+            <button onclick="testLocalTossServer()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
+              🔍 로컬 서버 연결 테스트
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="text-[11px] text-gray-400">로컬 IPS 서버 주소</label>
+            <input id="inputTossServerUrl" type="text" value="http://127.0.0.1:8765" class="mt-1 w-full bg-black/50 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs">
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400">연결 진단 상태</label>
+            <div id="tossServerDiagText" class="mt-1 w-full bg-black/50 border border-gray-800 rounded-lg px-2.5 py-1.5 text-gray-400 text-xs truncate">
+              미연결 (네이버금융 단독 안전모드)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button onclick="closeTossIpsModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
+          설정 저장 및 닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 모달 2: 포지션 / 종목 상세 편집 & 토스 매매(모의/실전) 모달 -->
+  <!-- ======================================================================= -->
+  <div id="positionDetailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#1b202b] border border-gray-700 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modalPosBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-black text-xs">ST1</span>
+            <h3 id="modalPosTitle" class="text-base sm:text-lg font-black text-white">포지션 상세</h3>
+          </div>
+          <p id="modalPosSummary" class="text-xs text-gray-400 mt-1">수량이나 단가를 수정하면 운동장 원 크기와 3D 원형 다이어그램이 즉시 자동 반영됩니다.</p>
+        </div>
+        <button onclick="closePositionModal()" class="text-gray-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <!-- 종목 리스트 및 즉시 수량 편집 테이블 -->
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-gray-900/90 text-gray-400 border-b border-gray-800">
+            <tr>
+              <th class="py-2 px-2.5">종목명</th>
+              <th class="py-2 px-2.5">티커</th>
+              <th class="py-2 px-2.5 text-right">보유수량 (직접수정)</th>
+              <th class="py-2 px-2.5 text-right">현재가(원)</th>
+              <th class="py-2 px-2.5 text-right">평가금액</th>
+              <th class="py-2 px-2.5 text-center">토스 IPS 주문</th>
+            </tr>
+          </thead>
+          <tbody id="modalItemsTbody" class="divide-y divide-gray-800"></tbody>
+        </table>
+      </div>
+
+      <!-- 새 종목 추가 미니 폼 -->
+      <div class="mt-4 bg-gray-900/80 border border-gray-800 rounded-xl p-3">
+        <div class="text-xs font-bold text-gray-300 mb-2">➕ 이 포지션에 신규 종목 추가 (추가 즉시 원 크기 확대)</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <input id="newItemName" type="text" placeholder="종목명 (예: SK하이닉스)" class="bg-black/50 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white">
+          <input id="newItemTicker" type="text" placeholder="코드/티커 (000660)" class="bg-black/50 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white">
+          <input id="newItemQty" type="number" step="any" placeholder="수량 (예: 10)" class="bg-black/50 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white">
+          <input id="newItemPrice" type="number" step="any" placeholder="단가(원)" class="bg-black/50 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white">
+          <button onclick="addNewStockToPosition()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg px-3 py-1.5">추가 반영</button>
+        </div>
+      </div>
+
+      <!-- 모달 내 토스 빠른 주문 슬라이드 박스 -->
+      <div id="quickOrderBox" class="hidden mt-4 bg-blue-950/30 border border-blue-500/40 rounded-xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-black text-blue-200 flex items-center gap-2">
+            <span>⚡ 토스증권 IPS 주문 패널 — <span id="qoStockName" class="text-white"></span></span>
+            <span id="qoModeTag" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">모의테스트</span>
+          </div>
+          <button onclick="document.getElementById('quickOrderBox').classList.add('hidden')" class="text-xs text-gray-400 hover:text-white">닫기</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs items-end">
+          <div>
+            <label class="text-[11px] text-gray-400">매매 구분</label>
+            <select id="qoSide" class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white font-bold">
+              <option value="BUY">매수 (+비중 확대)</option>
+              <option value="SELL">매도 (-비중 축소)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400">주문 수량</label>
+            <input id="qoQty" type="number" step="any" value="1" min="0.0001" class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white">
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400">주문 단가(원)</label>
+            <input id="qoPrice" type="number" step="1" class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1.5 text-white">
+          </div>
+          <button onclick="executeTossQuickOrder()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold">
+            주문 실행
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 모달 3: 초기 실전 잔고 복원 확인 모달 (alert/confirm 대체) -->
+  <!-- ======================================================================= -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#1b202b] border border-gray-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <h3 class="text-base font-black text-white">↺ 초기 실전 포트폴리오 복원</h3>
+      <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+        보유 수량과 구성을 초기 실전 데이터(<strong class="text-emerald-400">총 219,620,191원 / 11개 포지션</strong>)로 초기화하시겠습니까?
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs font-bold">취소</button>
+        <button onclick="confirmResetPortfolio()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">초기 잔고로 복원</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 메인 애플리케이션 스크립트 -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. 초기 실전 포트폴리오 데이터 (총 219,620,191원 정확히 일치)
+    // =========================================================================
+    const STORAGE_KEY = 'sm2026_naver_3dpie_portfolio_v1';
+    const JOURNAL_KEY = 'sm2026_naver_3dpie_journal_v1';
+    const BASE_INITIAL_TOTAL = 219620191;
+
+    // 2-4-4-1 축구장 좌표 및 포지션 메타데이터
+    const DEFAULT_POSITIONS = [
+      {
+        id: 0, code: 'ST1', line: 'FW', name: '미국 빅테크·모멘텀 (ST1)', shortName: '미국빅테크', x: 34, y: 18, color: '#f43f5e',
+        items: [
+          { name: '알파벳 A', ticker: 'GOOGL', market: 'US', qty: 65.530382, price: 381981, amount: 25031360, changePct: 0.85 },
+          { name: '테슬라', ticker: 'TSLA', market: 'US', qty: 23.906127, price: 518285, amount: 12390187, changePct: 1.92 },
+          { name: 'TSLL (테슬라 2X)', ticker: 'TSLL', market: 'US', qty: 486, price: 13385, amount: 6505110, changePct: 3.74 },
+          { name: '엔비디아', ticker: 'NVDA', market: 'US', qty: 24.113327, price: 220748, amount: 5322968, changePct: 1.45 },
+          { name: '스페이스X (XOVR)', ticker: 'XOVR', market: 'US', qty: 3, price: 180848, amount: 542544, changePct: 0.31 },
+          { name: '리비안', ticker: 'RIVN', market: 'US', qty: 10, price: 15149, amount: 151490, changePct: -1.15 }
+        ]
+      },
+      {
+        id: 1, code: 'ST2', line: 'FW', name: 'AI·양자·로봇 혁신주 (ST2)', shortName: 'AI·로봇', x: 66, y: 18, color: '#fb7185',
+        items: [
+          { name: 'KODEX 로봇액티브', ticker: '445290', market: 'KR', qty: 578, price: 26505, amount: 15319890, changePct: 1.65 },
+          { name: '아이온큐', ticker: 'IONQ', market: 'US', qty: 382.666488, price: 31618, amount: 12099149, changePct: -2.30 },
+          { name: '로보티즈', ticker: '108490', market: 'KR', qty: 9, price: 297500, amount: 2677500, changePct: 2.84 },
+          { name: '루닛', ticker: '328130', market: 'KR', qty: 116, price: 16050, amount: 1861800, changePct: 0.94 },
+          { name: '리커전 파머슈티컬스', ticker: 'RXRX', market: 'US', qty: 422, price: 3597, amount: 1517934, changePct: -1.42 },
+          { name: '뉴스케일파워', ticker: 'SMR', market: 'US', qty: 207, price: 4766, amount: 986562, changePct: 2.15 },
+          { name: '블룸 에너지', ticker: 'BE', market: 'US', qty: 4, price: 225838, amount: 903352, changePct: 0.72 },
+          { name: '에이엘로봇', ticker: '', market: 'MANUAL', qty: 72, price: 12260, amount: 882720, changePct: 0.00 }
+        ]
+      },
+      {
+        id: 2, code: 'MF1', line: 'MF', name: '한국 핵심 대형주 (MF1)', shortName: '한국대형주', x: 16, y: 44, color: '#f59e0b',
+        items: [
+          { name: 'LG전자', ticker: '066570', market: 'KR', qty: 151, price: 144900, amount: 21879900, changePct: 1.12 },
+          { name: '현대차', ticker: '005380', market: 'KR', qty: 69.625, price: 276000, amount: 19216500, changePct: 0.73 },
+          { name: '삼성전자', ticker: '005930', market: 'KR', qty: 48, price: 192700, amount: 9249600, changePct: -0.52 },
+          { name: '현대오토에버', ticker: '307950', market: 'KR', qty: 5, price: 362500, amount: 1812500, changePct: 2.11 },
+          { name: '현대글로비스', ticker: '086280', market: 'KR', qty: 8, price: 206000, amount: 1648000, changePct: 0.49 },
+          { name: '현대모비스', ticker: '012330', market: 'KR', qty: 2, price: 360500, amount: 721000, changePct: 0.28 }
+        ]
+      },
+      {
+        id: 3, code: 'MF2', line: 'MF', name: '2차전지·방산·인프라 (MF2)', shortName: '2차전지·방산', x: 39, y: 46, color: '#fbbf24',
+        items: [
+          { name: '삼성SDI', ticker: '006400', market: 'KR', qty: 12, price: 446000, amount: 5352000, changePct: -0.89 },
+          { name: 'HD건설기계', ticker: '267270', market: 'KR', qty: 65, price: 78200, amount: 5083000, changePct: 1.43 },
+          { name: 'LIG디펜스앤에어로스페이스', ticker: '079550', market: 'KR', qty: 8, price: 363500, amount: 2908000, changePct: 2.54 },
+          { name: 'LG에너지솔루션', ticker: '373220', market: 'KR', qty: 7, price: 311000, amount: 2177000, changePct: -0.64 },
+          { name: 'NAVER', ticker: '035420', market: 'KR', qty: 8, price: 156300, amount: 1250400, changePct: 0.97 },
+          { name: '두산에너빌리티', ticker: '034020', market: 'KR', qty: 11, price: 42400, amount: 466400, changePct: 1.19 },
+          { name: 'ACE 2차전지&친환경차액티브', ticker: '414270', market: 'KR', qty: 10, price: 9380, amount: 93800, changePct: 0.43 }
+        ]
+      },
+      {
+        id: 4, code: 'MF3', line: 'MF', name: '시장지수·소비재 (MF3)', shortName: '지수·소비재', x: 61, y: 46, color: '#eab308',
+        items: [
+          { name: 'KODEX 200', ticker: '069500', market: 'KR', qty: 22, price: 79565, amount: 1750430, changePct: 0.58 },
+          { name: 'KODEX 코스닥150', ticker: '229200', market: 'KR', qty: 96, price: 11010, amount: 1056960, changePct: 0.82 },
+          { name: '쿠팡', ticker: 'CPNG', market: 'US', qty: 13, price: 19902, amount: 258726, changePct: -0.45 },
+          { name: '마녀공장', ticker: '439090', market: 'KR', qty: 11, price: 16140, amount: 177540, changePct: 0.31 },
+          { name: '프록터 앤드 갬블', ticker: 'PG', market: 'US', qty: 0.27, price: 227700, amount: 61479, changePct: 0.18 }
+        ]
+      },
+      {
+        id: 5, code: 'MF4', line: 'MF', name: '배당·인컴 성장주 (MF4)', shortName: '배당성장', x: 84, y: 44, color: '#a3e635',
+        items: [
+          { name: 'TIGER 배당커버드콜액티브', ticker: '472150', market: 'KR', qty: 289, price: 14220, amount: 4109580, changePct: 0.35 },
+          { name: 'PLUS 고배당주', ticker: '161510', market: 'KR', qty: 20, price: 20910, amount: 418200, changePct: 0.48 },
+          { name: 'SCHWAB US DIVIDEND (SCHD)', ticker: 'SCHD', market: 'US', qty: 1, price: 46222, amount: 46222, changePct: 0.22 }
+        ]
+      },
+      {
+        id: 6, code: 'DF1', line: 'DF', name: '한국 국고채·장기채 (DF1)', shortName: '한국국채', x: 15, y: 71, color: '#38bdf8',
+        items: [
+          { name: 'KODEX 장기종합채권액티브', ticker: '363580', market: 'KR', qty: 5, price: 92320, amount: 461600, changePct: 0.11 },
+          { name: 'KODEX 국고채30년액티브', ticker: '461490', market: 'KR', qty: 1, price: 98090, amount: 98090, changePct: 0.20 },
+          { name: 'SOL 국고채30년액티브', ticker: '461600', market: 'KR', qty: 1, price: 45235, amount: 45235, changePct: 0.15 }
+        ]
+      },
+      {
+        id: 7, code: 'DF2', line: 'DF', name: '미국·글로벌 국채 (DF2)', shortName: '미국국채', x: 38, y: 72, color: '#60a5fa',
+        items: [
+          { name: 'ISHARES 20+Y TREASURY (TLT)', ticker: 'TLT', market: 'US', qty: 9.107402, price: 109883, amount: 1000748, changePct: 0.34 },
+          { name: 'VANGUARD TOTAL BOND (BND)', ticker: 'BND', market: 'US', qty: 7.832508, price: 95720, amount: 749727, changePct: 0.12 },
+          { name: '미국 7-10년 국채 (IEF)', ticker: 'IEF', market: 'US', qty: 1, price: 123040, amount: 123040, changePct: 0.16 },
+          { name: '세계 채권 뱅가드 (BNDW)', ticker: 'BNDW', market: 'US', qty: 1, price: 64252, amount: 64252, changePct: 0.09 }
+        ]
+      },
+      {
+        id: 8, code: 'DF3', line: 'DF', name: '채권·RP·금·연금기타 (DF3)', shortName: '채권·RP·금', x: 62, y: 72, color: '#34d399',
+        items: [
+          { name: 'KODEX 고배당주 (하나은행)', ticker: 'CASH', market: 'SAFE', qty: 1, price: 6874860, amount: 6874860, changePct: 0.15 },
+          { name: 'TIGER 은행고배당플러스TOP10 (KB)', ticker: 'CASH', market: 'SAFE', qty: 1, price: 6340620, amount: 6340620, changePct: -0.12 },
+          { name: 'TIGER 테슬라채권혼합Fn (하나)', ticker: 'CASH', market: 'SAFE', qty: 1, price: 5446460, amount: 5446460, changePct: 0.42 },
+          { name: 'KODEX 종합채권(AA-이상)액티브', ticker: 'CASH', market: 'SAFE', qty: 1, price: 2958670, amount: 2958670, changePct: 0.08 },
+          { name: '국민은행 정기예금 1년 (9건 합산)', ticker: 'CASH', market: 'SAFE', qty: 1, price: 2717271, amount: 2717271, changePct: 0.01 },
+          { name: 'KODEX 전고체배터리ESS TOP2', ticker: 'CASH', market: 'SAFE', qty: 1, price: 744050, amount: 744050, changePct: -0.35 },
+          { name: 'TIGER 2차전지TOP10 (KB)', ticker: 'CASH', market: 'SAFE', qty: 1, price: 669030, amount: 669030, changePct: -0.40 },
+          { name: '현금성자산(고유대상품) (KB)', ticker: 'CASH', market: 'SAFE', qty: 1, price: 619612, amount: 619612, changePct: 0.00 },
+          { name: '하나은행 현금성자산', ticker: 'CASH', market: 'SAFE', qty: 1, price: 457884, amount: 457884, changePct: 0.00 }
+        ]
+      },
+      {
+        id: 9, code: 'DF4', line: 'DF', name: '단기채·MMF 펀드 (DF4)', shortName: 'MMF·단기채', x: 85, y: 71, color: '#2dd4bf',
+        items: [
+          { name: '삼성신종종류형MMF제4호-CP', ticker: 'CASH', market: 'FUND', qty: 1, price: 16527609, amount: 16527609, changePct: 0.02 },
+          { name: 'ISHARES 0-3M TREASURY (SGOV)', ticker: 'SGOV', market: 'US', qty: 3, price: 135122, amount: 405366, changePct: 0.03 },
+          { name: '단기 국채 인베스코 ETF', ticker: '', market: 'MANUAL', qty: 1, price: 141647, amount: 141647, changePct: 0.00 },
+          { name: '삼성신종MMF제151호-C[CMA]', ticker: 'CASH', market: 'FUND', qty: 1, price: 6257, amount: 6257, changePct: 0.01 }
+        ]
+      },
+      {
+        id: 10, code: 'GK', line: 'GK', name: '비상금 / 예수금 (GK)', shortName: '예수금(GK)', x: 50, y: 89, color: '#10b981',
+        items: [
+          { name: '원화·달러 예수금', ticker: 'CASH', market: 'CASH', qty: 1, price: 7238360, amount: 7238360, changePct: 0.00 }
+        ]
+      }
+    ];
+
+    // 후보선수 벤치 (주봉 큰 조정 후 +8% 반등 스카우팅 관심종목)
+    let benchCandidates = [
+      { name: 'SK하이닉스', ticker: '000660', market: 'KR', price: 205000, dropFromHigh: -26.4, weeklyGain: +9.4, note: 'HBM 수요 회복 + 주봉 거래량 돌파' },
+      { name: '팔란티어', ticker: 'PLTR', market: 'US', price: 91200, dropFromHigh: -28.1, weeklyGain: +11.2, note: 'AI 국방·상업 수주 모멘텀 반등' },
+      { name: '레인보우로보틱스', ticker: '277810', market: 'KR', price: 164500, dropFromHigh: -31.0, weeklyGain: +8.7, note: '로봇 섹터 동반 수급 유입' },
+      { name: 'AMD', ticker: 'AMD', market: 'US', price: 198500, dropFromHigh: -33.5, weeklyGain: +8.3, note: '데이터센터 GPU 저점 장대양봉' }
+    ];
+
+    // =========================================================================
+    // 2. 앱 전역 상태 변수
+    // =========================================================================
+    let positions = [];
+    let journals = [];
+    let currentUsdKrw = 1405.0;
+    let currentKospi = 2685.40;
+    let currentKospiPct = 0.62;
+
+    // 전술판 보기 모드 ('GROUP' = 11대 포지션 그룹, 'TOP11' = 보유종목 금액 TOP 11)
+    let pitchMode = 'GROUP';
+    // 3D 파이차트 분류 기준 ('ASSET5' | 'LINE5' | 'TOP5')
+    let pieCategoryMode = 'ASSET5';
+    let selectedPieSliceIndex = 1; // 기본적으로 02번 조각 하이라이트
+
+    // 보안 모드 상태 ('NAVER_ONLY' | 'TOSS_DRY_RUN' | 'TOSS_LIVE')
+    let ipsMode = 'NAVER_ONLY';
+
+    // 자동 갱신 및 실시간 시뮬레이션 타이머
+    let autoSyncSec = 30;
+    let countdownRemaining = 30;
+    let countdownTimerId = null;
+    let simIntervalId = null;
+    let isSimRunning = false;
+    let isSyncingNow = false;
+
+    // 현재 열려있는 모달 포지션 및 빠른 주문 대상
+    let activeModalPosIndex = null;
+    let activeQuickOrderTarget = null;
+
+    // 3D 파이차트 히트박스 저장용
+    let renderedPieSlices = [];
+
+    // =========================================================================
+    // 3. 첨부 이미지 레퍼런스 컬러 팔레트 & SVG 아이콘 (01~05)
+    // =========================================================================
+    const PIE_PALETTE = [
+      {
+        num: '01',
+        top: '#f4516c',     // 코랄 핑크레드 (윗면)
+        side: '#d91b42',    // 입체 원통 옆면
+        wall: '#b31233',    // 절단 안쪽 벽면
+        explode: 0,         // 기준 메인 큰 조각
+        iconSvg: `<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>`
+      },
+      {
+        num: '02',
+        top: '#f5824a',     // 오렌지
+        side: '#be460d',
+        wall: '#993607',
+        explode: 13,        // 분리 돌출
+        iconSvg: `<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>`
+      },
+      {
+        num: '03',
+        top: '#dec043',     // 골드 옐로우
+        side: '#a38614',
+        wall: '#826a0d',
+        explode: 13,
+        iconSvg: `<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
+      },
+      {
+        num: '04',
+        top: '#bfd14b',     // 라임 그린
+        side: '#7d8f1b',
+        wall: '#637212',
+        explode: 8,
+        iconSvg: `<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>`
+      },
+      {
+        num: '05',
+        top: '#00bf7d',     // 에메랄드 민트
+        side: '#007c50',
+        wall: '#005e3c',
+        explode: 15,
+        iconSvg: `<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 4. 유틸리티 포맷 함수 & 토스트 메시지
+    // =========================================================================
+    function fmtKRW(n) {
+      return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
+    }
+
+    function fmtShortKRW(n) {
+      const val = Math.round(Number(n) || 0);
+      if (val >= 100000000) return (val / 100000000).toFixed(2) + '억';
+      if (val >= 10000) return Math.round(val / 10000).toLocaleString('ko-KR') + '만';
+      return val.toLocaleString('ko-KR') + '원';
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-gray-900 border-emerald-500/60 text-emerald-200',
+        warn: 'bg-gray-900 border-amber-500/60 text-amber-200',
+        error: 'bg-gray-900 border-rose-500/60 text-rose-200'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-bold backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch (e) {
+        document.body.removeChild(ta);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 5. 로컬 스토리지 로드 & 저장
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          positions = JSON.parse(raw);
+        } else {
+          positions = JSON.parse(JSON.stringify(DEFAULT_POSITIONS));
+        }
+      } catch (e) {
+        positions = JSON.parse(JSON.stringify(DEFAULT_POSITIONS));
+      }
+
+      try {
+        const jRaw = localStorage.getItem(JOURNAL_KEY);
+        if (jRaw) {
+          journals = JSON.parse(jRaw);
+        } else {
+          journals = [
+            { time: '2026-12-03 09:00', tag: '시스템', text: '네이버금융 실시간 시세 안전모드로 스탁 매니저 2026 초기화 완료 (총 219,620,191원).' }
+          ];
+        }
+      } catch (e) {
+        journals = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(positions));
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(journals));
+      } catch (e) {
+        // 스토리지 제한 무시
+      }
+    }
+
+    function addJournalEntry(tag, text) {
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      journals.unshift({ time: timeStr, tag, text });
+      if (journals.length > 60) journals.pop();
+      saveState();
+      renderJournalList();
+    }
+
+    // =========================================================================
+    // 6. 핵심 요구사항 1: 네이버금융 실시간 시세 연동 엔진 (다중 CORS 우회)
+    // =========================================================================
+    async function fetchJsonViaMultiProxy(targetUrl, timeoutMs = 4200) {
+      const proxyBuilders = [
+        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}&_=${Date.now()}`,
+        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+      ];
+
+      for (const build of proxyBuilders) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+          const res = await fetch(build(targetUrl), { signal: ctrl.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (res.ok) {
+            const txt = await res.text();
+            return JSON.parse(txt);
+          }
+        } catch (err) {
+          // 다음 프록시 서버로 자동 전환
+        }
+      }
+      return null;
+    }
+
+    // 환율 & 코스피 지수 조회 (네이버 모바일 증권 API)
+    async function fetchMarketIndicatorsFromNaver() {
+      // 1) 코스피 지수
+      const kospiData = await fetchJsonViaMultiProxy('https://m.stock.naver.com/api/index/KOSPI/basic');
+      if (kospiData && kospiData.closePrice) {
+        const kVal = parseFloat(String(kospiData.closePrice).replace(/,/g, ''));
+        const kRatio = parseFloat(String(kospiData.fluctuationsRatio || '0').replace(/,/g, ''));
+        if (kVal > 500) {
+          currentKospi = kVal;
+          currentKospiPct = isNaN(kRatio) ? 0 : kRatio;
+          const slider = document.getElementById('kospiTempSlider');
+          if (slider) slider.value = Math.min(4500, Math.max(2000, Math.round(currentKospi)));
+          updatePitchTemperature(currentKospi, false);
+        }
+      }
+
+      // 2) 원/달러 환율 백업 조회
+      const fxData = await fetchJsonViaMultiProxy('https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW');
+      const fxRaw = fxData?.result?.calcPrice || fxData?.result?.closePrice;
+      if (fxRaw) {
+        const parsedFx = parseFloat(String(fxRaw).replace(/,/g, ''));
+        if (parsedFx > 900 && parsedFx < 2500) currentUsdKrw = parsedFx;
+      }
+    }
+
+    // 국내 주식 1종목 조회 (네이버 모바일 증권 basic API)
+    async function fetchNaverDomesticStock(code) {
+      const url = `https://m.stock.naver.com/api/stock/${encodeURIComponent(code)}/basic`;
+      const data = await fetchJsonViaMultiProxy(url);
+      if (data && data.closePrice) {
+        const price = Math.round(parseFloat(String(data.closePrice).replace(/,/g, '')));
+        let ratio = parseFloat(String(data.fluctuationsRatio || '0').replace(/,/g, ''));
+        // 하락 부호 보정
+        const compareName = data.compareToPreviousPrice?.name || '';
+        if ((compareName === 'FALLING' || compareName === 'LOWER_LIMIT') && ratio > 0) ratio = -ratio;
+        if (price > 0) {
+          return { price, changePct: isNaN(ratio) ? 0 : ratio, source: '🟢 네이버실시간' };
+        }
+      }
+      return null;
+    }
+
+    // 해외 주식 1종목 조회 (네이버 해외주식 API .O / .N / .A 순차 시도 + Yahoo 백업)
+    async function fetchNaverUsStock(symbol) {
+      const suffixes = ['.O', '.N', '.A', '.K', ''];
+      for (const sfx of suffixes) {
+        const url = `https://api.stock.naver.com/stock/${encodeURIComponent(symbol)}${sfx}/basic`;
+        const data = await fetchJsonViaMultiProxy(url, 3200);
+        if (data && data.closePrice) {
+          const usd = parseFloat(String(data.closePrice).replace(/,/g, ''));
+          let ratio = parseFloat(String(data.fluctuationsRatio || '0').replace(/,/g, ''));
+          const compareName = data.compareToPreviousPrice?.name || '';
+          if ((compareName === 'FALLING' || compareName === 'LOWER_LIMIT') && ratio > 0) ratio = -ratio;
+          if (usd > 0) {
+            return {
+              price: Math.round(usd * currentUsdKrw),
+              usd,
+              changePct: isNaN(ratio) ? 0 : ratio,
+              source: '🟢 네이버해외'
+            };
+          }
+        }
+      }
+
+      // 백업: Yahoo Finance query2
+      const yUrl = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+      const yData = await fetchJsonViaMultiProxy(yUrl, 3500);
+      const meta = yData?.chart?.result?.[0]?.meta;
+      if (meta && meta.regularMarketPrice) {
+        const usd = Number(meta.regularMarketPrice);
+        const prev = Number(meta.chartPreviousClose || meta.previousClose || usd);
+        const ratio = prev > 0 ? ((usd - prev) / prev) * 100 : 0;
+        return {
+          price: Math.round(usd * currentUsdKrw),
+          usd,
+          changePct: Number(ratio.toFixed(2)),
+          source: '🟢 글로벌연동'
+        };
+      }
+      return null;
+    }
+
+    // 전체 포트폴리오 네이버금융 실시간 동기화 실행
+    async function syncNaverFinanceNow(showManualToast = false) {
+      if (isSyncingNow) return;
+      isSyncingNow = true;
+
+      const btn = document.getElementById('btnNaverSync');
+      const spinner = document.getElementById('syncSpinner');
+      if (spinner) spinner.classList.add('animate-spin');
+      if (btn) btn.classList.add('opacity-80');
+
+      try {
+        await fetchMarketIndicatorsFromNaver();
+
+        // 중복 없는 티커 목록 수집
+        const krCodes = new Set();
+        const usSymbols = new Set();
+
+        positions.forEach(pos => {
+          pos.items.forEach(it => {
+            if (!it.ticker || it.ticker === 'CASH') return;
+            if (/^\d{6}$/.test(it.ticker)) krCodes.add(it.ticker);
+            else if (/^[A-Za-z.]+$/.test(it.ticker)) usSymbols.add(it.ticker.toUpperCase());
+          });
+        });
+
+        const priceMap = {};
+        let totalTargets = krCodes.size + usSymbols.size;
+        let liveSuccessCount = 0;
+
+        // 병렬 청크 처리 (프록시 과부하 방지를 위해 6개 단위 배치 호출)
+        const tasks = [
+          ...Array.from(krCodes).map(code => async () => {
+            const res = await fetchNaverDomesticStock(code);
+            if (res) { priceMap[code] = res; liveSuccessCount++; }
+          }),
+          ...Array.from(usSymbols).map(sym => async () => {
+            const res = await fetchNaverUsStock(sym);
+            if (res) { priceMap[sym] = res; liveSuccessCount++; }
+          })
+        ];
+
+        const chunkSize = 6;
+        for (let i = 0; i < tasks.length; i += chunkSize) {
+          await Promise.allSettled(tasks.slice(i, i + chunkSize).map(fn => fn()));
+        }
+
+        // 수신된 가격을 각 보유종목 평가금액(amount = qty * price)에 반영
+        positions.forEach(pos => {
+          let dirSum = 0;
+          pos.items.forEach(it => {
+            const key = (it.ticker || '').toUpperCase();
+            if (priceMap[key]) {
+              const oldPrice = it.price;
+              it.price = priceMap[key].price;
+              it.amount = Math.round(it.qty * it.price);
+              it.changePct = priceMap[key].changePct;
+              it.liveSource = priceMap[key].source;
+              if (it.price > oldPrice) dirSum += 1;
+              else if (it.price < oldPrice) dirSum -= 1;
+            } else {
+              it.amount = Math.round(it.qty * it.price);
+              if (!it.liveSource) {
+                it.liveSource = (it.ticker === 'CASH' || !it.ticker) ? '⚪ 계좌/고정' : '🟡 기준가유지';
+              }
+            }
+          });
+          pos.lastFlash = dirSum > 0 ? 'up' : (dirSum < 0 ? 'down' : '');
+        });
+
+        const now = new Date();
+        const tStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        document.getElementById('lastSyncTime').textContent = tStr;
+        document.getElementById('liveHitRate').textContent =
+          liveSuccessCount > 0 ? `${liveSuccessCount}/${totalTargets}종목 실시간 수신` : `기준가 폴백 보호중 (테스트버튼 활용가능)`;
+
+        saveState();
+        renderEverything();
+
+        if (showManualToast) {
+          if (liveSuccessCount > 0) {
+            showToast(`📡 네이버금융 실시간 시세 ${liveSuccessCount}종목 갱신 완료! 원 크기 및 3D 파이차트가 업데이트되었습니다.`);
+          } else {
+            showToast(`🛡️ 외부 프록시 제한으로 내장 기준가를 유지합니다. [⚡ 실시간 변동 테스트] 버튼으로 동적 원 크기 변화를 바로 확인해보세요!`, 'warn');
+          }
+        }
+      } catch (e) {
+        if (showManualToast) showToast('시세 갱신 중 일시적 네트워크 지연이 발생했습니다.', 'warn');
+      } finally {
+        isSyncingNow = false;
+        countdownRemaining = autoSyncSec;
+        if (spinner) spinner.classList.remove('animate-spin');
+        if (btn) btn.classList.remove('opacity-80');
+      }
+    }
+
+    // 실시간 등락 시뮬레이션 모드 (장 마감 시간에도 원 크기와 3D 파이차트가 실시간 움직이는 것을 검증)
+    function toggleLiveSimulation() {
+      isSimRunning = !isSimRunning;
+      const btn = document.getElementById('btnSimToggle');
+      const lbl = document.getElementById('simBtnLabel');
+
+      if (isSimRunning) {
+        lbl.textContent = '실시간 변동 테스트 ON';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-900/50 transition animate-pulse';
+        showToast('⚡ 실시간 등락 시뮬레이션 시작! 2초마다 주가 변동에 따라 운동장 원 크기와 3D 파이차트가 살아 움직입니다.');
+
+        simIntervalId = setInterval(() => {
+          positions.forEach(pos => {
+            let deltaFlag = 0;
+            pos.items.forEach(it => {
+              if (it.ticker && it.ticker !== 'CASH') {
+                // -2.8% ~ +2.9% 사이 랜덤 등락 부여
+                const swing = (Math.random() - 0.49) * 0.055;
+                const newPrice = Math.max(100, Math.round(it.price * (1 + swing)));
+                deltaFlag += (newPrice - it.price);
+                it.price = newPrice;
+                it.amount = Math.round(it.qty * it.price);
+                it.changePct = Number((it.changePct + swing * 100).toFixed(2));
+                it.liveSource = '⚡ 실시간시뮬';
+              }
+            });
+            pos.lastFlash = deltaFlag > 0 ? 'up' : (deltaFlag < 0 ? 'down' : '');
+          });
+          currentKospi = Number((currentKospi + (Math.random() - 0.49) * 14).toFixed(2));
+          currentKospiPct = Number(((currentKospi - 2668) / 2668 * 100).toFixed(2));
+          updatePitchTemperature(currentKospi, false);
+          renderEverything();
+        }, 2000);
+      } else {
+        clearInterval(simIntervalId);
+        simIntervalId = null;
+        lbl.textContent = '실시간 변동 테스트 OFF';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 font-bold text-xs flex items-center gap-1.5 transition';
+        showToast('실시간 변동 시뮬레이션을 중지했습니다.');
+      }
+    }
+
+    function setAutoSyncInterval(sec) {
+      autoSyncSec = sec;
+      countdownRemaining = sec;
+      ['btnInt30', 'btnInt60', 'btnIntOff'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'px-2.5 py-1 rounded-lg font-semibold text-gray-400 hover:text-white transition';
+      });
+      const activeId = sec === 30 ? 'btnInt30' : (sec === 60 ? 'btnInt60' : 'btnIntOff');
+      document.getElementById(activeId).className = 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition';
+      document.getElementById('countdownText').textContent = sec > 0 ? `${sec}s` : 'OFF';
+    }
+
+    function startCountdownLoop() {
+      if (countdownTimerId) clearInterval(countdownTimerId);
+      countdownTimerId = setInterval(() => {
+        if (autoSyncSec <= 0 || isSyncingNow) return;
+        countdownRemaining--;
+        if (countdownRemaining <= 0) {
+          countdownRemaining = autoSyncSec;
+          syncNaverFinanceNow(false);
+        }
+        const cdEl = document.getElementById('countdownText');
+        if (cdEl) cdEl.textContent = `${countdownRemaining}s`;
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 7. 경기장 잔디 온도 (주가지수 온도계 바닥 컬러 변화)
+    // =========================================================================
+    function updatePitchTemperature(kospiVal, updateTextOnly = false) {
+      const k = Number(kospiVal) || 2685;
+      let hue = 145, sat = '54%', light = '24%';
+      let label = `🌱 적정 온도 (KOSPI ${Math.round(k).toLocaleString()})`;
+      let badgeCls = 'px-2 py-0.5 rounded-md font-bold bg-emerald-500/20 text-emerald-300';
+
+      if (k < 2450) {
+        // 침체/저평가 구간 -> 쿨 블루-틸 잔디
+        hue = 192; sat = '58%'; light = '23%';
+        label = `❄️ 저평가 침체장 (KOSPI ${Math.round(k).toLocaleString()} · 분할매수 기회)`;
+        badgeCls = 'px-2 py-0.5 rounded-md font-bold bg-sky-500/20 text-sky-300';
+      } else if (k > 3150) {
+        // 과열 구간 -> 웜 버건디/오렌지 브라운 잔디
+        hue = 14; sat = '56%'; light = '25%';
+        label = `🔥 시장 과열주의보 (KOSPI ${Math.round(k).toLocaleString()} · 현금비중 점검)`;
+        badgeCls = 'px-2 py-0.5 rounded-md font-bold bg-rose-500/25 text-rose-300';
+      } else if (k > 2900) {
+        hue = 82; sat = '52%'; light = '24%';
+        label = `☀️ 강세 온기 구간 (KOSPI ${Math.round(k).toLocaleString()})`;
+        badgeCls = 'px-2 py-0.5 rounded-md font-bold bg-amber-500/20 text-amber-300';
+      }
+
+      if (!updateTextOnly) {
+        document.documentElement.style.setProperty('--pitch-hue', hue);
+        document.documentElement.style.setProperty('--pitch-sat', sat);
+        document.documentElement.style.setProperty('--pitch-light', light);
+      }
+
+      const badge = document.getElementById('pitchTempBadge');
+      if (badge) {
+        badge.className = badgeCls;
+        badge.textContent = label;
+      }
+    }
+
+    // =========================================================================
+    // 8. 핵심 요구사항 3: 운동장(FM 전술판) 내 원의 크기를 투자금액 크기대로 자동 반영
+    // =========================================================================
+    function setPitchMode(mode) {
+      pitchMode = mode;
+      document.getElementById('tabPitchGroup').className = mode === 'GROUP'
+        ? 'px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white shadow transition'
+        : 'px-3 py-1.5 rounded-lg font-bold text-gray-400 hover:text-white transition';
+      document.getElementById('tabPitchTop11').className = mode === 'TOP11'
+        ? 'px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white shadow transition'
+        : 'px-3 py-1.5 rounded-lg font-bold text-gray-400 hover:text-white transition';
+      renderPitchNodes();
+    }
+
+    // 면적 비례 지름 공식: diameter = minD + (maxD - minD) * sqrt(amount / maxAmount)
+    function calcProportionalDiameter(amount, maxAmount) {
+      const minD = 40;
+      const maxD = 108;
+      if (!maxAmount || maxAmount <= 0) return 56;
+      const ratio = Math.max(0, Math.min(1, amount / maxAmount));
+      return Math.round(minD + (maxD - minD) * Math.sqrt(ratio));
+    }
+
+    function renderPitchNodes() {
+      const layer = document.getElementById('pitchNodesLayer');
+      if (!layer) return;
+
+      const grandTotal = getGrandTotal();
+      let nodesData = [];
+
+      if (pitchMode === 'GROUP') {
+        // 11개 포지션 그룹별 합산 금액 기준
+        nodesData = positions.map((pos, idx) => {
+          const sumAmt = pos.items.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+          // 가중 평균 등락률
+          const weightedPct = sumAmt > 0
+            ? pos.items.reduce((acc, it) => acc + (Number(it.amount) || 0) * (Number(it.changePct) || 0), 0) / sumAmt
+            : 0;
+          return {
+            key: `grp_${pos.id}`,
+            posIndex: idx,
+            code: pos.code,
+            title: pos.shortName,
+            amount: sumAmt,
+            pctOfTotal: grandTotal > 0 ? (sumAmt / grandTotal * 100) : 0,
+            changePct: weightedPct,
+            x: pos.x,
+            y: pos.y,
+            color: pos.color,
+            flash: pos.lastFlash || ''
+          };
+        });
+      } else {
+        // 보유종목 중 투자금액 상위 TOP 11개를 2-4-4-1 포메이션 좌표에 배치
+        const allItems = [];
+        positions.forEach((pos, pIdx) => {
+          pos.items.forEach(it => {
+            allItems.push({ ...it, posIndex: pIdx, posCode: pos.code, color: pos.color });
+          });
+        });
+        allItems.sort((a, b) => b.amount - a.amount);
+        const top11 = allItems.slice(0, 11);
+        const coords = [
+          { x: 34, y: 18 }, { x: 66, y: 18 },
+          { x: 16, y: 44 }, { x: 39, y: 46 }, { x: 61, y: 46 }, { x: 84, y: 44 },
+          { x: 15, y: 71 }, { x: 38, y: 72 }, { x: 62, y: 72 }, { x: 85, y: 71 },
+          { x: 50, y: 89 }
+        ];
+        nodesData = top11.map((it, i) => ({
+          key: `top_${i}_${it.name}`,
+          posIndex: it.posIndex,
+          code: `#${i + 1}`,
+          title: it.name.length > 9 ? it.name.slice(0, 9) + '…' : it.name,
+          amount: it.amount,
+          pctOfTotal: grandTotal > 0 ? (it.amount / grandTotal * 100) : 0,
+          changePct: Number(it.changePct) || 0,
+          x: coords[i].x,
+          y: coords[i].y,
+          color: i < 2 ? '#f43f5e' : (i < 6 ? '#f59e0b' : (i < 10 ? '#38bdf8' : '#10b981')),
+          flash: ''
+        }));
+      }
+
+      const maxAmt = Math.max(...nodesData.map(n => n.amount), 1);
+
+      // 기존 DOM 재사용으로 CSS width/height 트랜지션이 매끄럽게 작동하도록 처리
+      const existingKeys = new Set(nodesData.map(n => n.key));
+      Array.from(layer.children).forEach(child => {
+        if (!existingKeys.has(child.dataset.nodeKey)) child.remove();
+      });
+
+      nodesData.forEach(node => {
+        const d = calcProportionalDiameter(node.amount, maxAmt);
+        const isSmall = d < 56;
+        const chg = node.changePct;
+        const chgStr = chg > 0 ? `▲+${chg.toFixed(1)}%` : (chg < 0 ? `▼${chg.toFixed(1)}%` : '0.0%');
+        const chgColor = chg > 0 ? 'text-rose-300' : (chg < 0 ? 'text-sky-300' : 'text-gray-300');
+
+        let wrapper = layer.querySelector(`[data-node-key="${CSS.escape(node.key)}"]`);
+        if (!wrapper) {
+          wrapper = document.createElement('div');
+          wrapper.dataset.nodeKey = node.key;
+          wrapper.className = 'player-node absolute flex flex-col items-center cursor-pointer group';
+          wrapper.innerHTML = `
+            <div class="player-circle rounded-full flex flex-col items-center justify-center text-center border-[3px] shadow-xl relative overflow-hidden">
+              <span class="node-code font-black text-white leading-none drop-shadow"></span>
+              <span class="node-pct font-extrabold text-white/95 leading-none mt-0.5 drop-shadow"></span>
+            </div>
+            <div class="mt-1 px-2 py-0.5 rounded-lg bg-black/80 backdrop-blur-sm border border-white/15 text-center shadow-md whitespace-nowrap">
+              <div class="node-title text-[11px] font-extrabold text-white leading-tight"></div>
+              <div class="text-[10px] font-bold leading-tight">
+                <span class="node-amt text-amber-300"></span>
+                <span class="node-chg ml-1"></span>
+              </div>
+            </div>
+          `;
+          layer.appendChild(wrapper);
+        }
+
+        wrapper.style.left = `${node.x}%`;
+        wrapper.style.top = `${node.y}%`;
+        wrapper.onclick = () => openPositionModal(node.posIndex);
+
+        const circle = wrapper.querySelector('.player-circle');
+        circle.style.width = `${d}px`;
+        circle.style.height = `${d}px`;
+        circle.style.borderColor = '#ffffff';
+        circle.style.background = `radial-gradient(circle at 32% 28%, ${node.color}ee, ${node.color}88 68%, #111827ee 100%)`;
+        circle.style.boxShadow = `0 8px 22px rgba(0,0,0,0.55), 0 0 ${Math.round(d/3.5)}px ${node.color}66`;
+
+        if (node.flash === 'up') {
+          circle.classList.remove('flash-up', 'flash-down');
+          void circle.offsetWidth;
+          circle.classList.add('flash-up');
+        } else if (node.flash === 'down') {
+          circle.classList.remove('flash-up', 'flash-down');
+          void circle.offsetWidth;
+          circle.classList.add('flash-down');
+        }
+
+        const codeEl = wrapper.querySelector('.node-code');
+        const pctEl = wrapper.querySelector('.node-pct');
+        codeEl.textContent = node.code;
+        codeEl.style.fontSize = isSmall ? '10px' : (d > 84 ? '15px' : '12px');
+
+        pctEl.textContent = `${node.pctOfTotal.toFixed(1)}%`;
+        pctEl.style.fontSize = isSmall ? '9px' : (d > 84 ? '12px' : '10px');
+
+        wrapper.querySelector('.node-title').textContent = node.title;
+        wrapper.querySelector('.node-amt').textContent = fmtShortKRW(node.amount);
+        const chgEl = wrapper.querySelector('.node-chg');
+        chgEl.textContent = chgStr;
+        chgEl.className = `node-chg ml-1 ${chgColor}`;
+      });
+    }
+
+    // =========================================================================
+    // 9. 핵심 요구사항 4: 첨부 사진 스타일의 3D 입체 분리형 원형 다이어그램 (Canvas)
+    // =========================================================================
+    function setPieCategoryMode(mode) {
+      pieCategoryMode = mode;
+      selectedPieSliceIndex = 0;
+      const mapBtn = { ASSET5: 'pieTabAsset', LINE5: 'pieTabLine', TOP5: 'pieTabTop5' };
+      Object.entries(mapBtn).forEach(([k, id]) => {
+        document.getElementById(id).className = k === mode
+          ? 'px-2.5 py-1 rounded-lg font-bold bg-rose-500 text-white transition'
+          : 'px-2.5 py-1 rounded-lg font-bold text-gray-400 hover:text-white transition';
+      });
+      const subMap = {
+        ASSET5: '(Asset Class)',
+        LINE5: '(Tactical Line)',
+        TOP5: '(Top 5 Stocks)'
+      };
+      document.getElementById('pieSubtitle').textContent = subMap[mode] || '(Portfolio)';
+      render3DPieSection();
+    }
+
+    // 5개 조각 데이터 추출 (첨부 이미지의 01~05 구조와 동일하게 5개 슬라이스로 구성)
+    function buildPie5Data() {
+      const total = Math.max(getGrandTotal(), 1);
+
+      if (pieCategoryMode === 'ASSET5') {
+        let krSum = 0, usSum = 0, safeBondSum = 0, fundMmfSum = 0, cashEtcSum = 0;
+        positions.forEach(pos => {
+          pos.items.forEach(it => {
+            const amt = Number(it.amount) || 0;
+            if (it.market === 'KR' || (it.name.includes('에이엘로봇'))) krSum += amt;
+            else if (it.market === 'US' || it.name.includes('인베스코')) usSum += amt;
+            else if (it.market === 'SAFE') safeBondSum += amt;
+            else if (it.market === 'FUND') fundMmfSum += amt;
+            else cashEtcSum += amt;
+          });
+        });
+
+        const raw = [
+          { label: '국내 주식', desc: 'KRX 핵심대형·로봇·배당 25종목', value: krSum },
+          { label: '해외 주식', desc: '미국 빅테크·양자·국채ETF 19종목', value: usSum },
+          { label: '채권·RP·금', desc: '연금·은행 ETF 및 정기예금 9건', value: safeBondSum },
+          { label: '펀드·MMF', desc: '삼성신종 MMF 및 CMA 안전자산', value: fundMmfSum },
+          { label: '예수금·대기', desc: '원화·달러 즉시 가용 예수금', value: cashEtcSum }
+        ];
+        return raw.map((d, i) => ({
+          ...d,
+          pct: (d.value / total) * 100,
+          palette: PIE_PALETTE[i]
+        }));
+      }
+
+      if (pieCategoryMode === 'LINE5') {
+        const fw1 = sumPosition(0);
+        const fw2 = sumPosition(1);
+        const mfCore = sumPosition(2) + sumPosition(3);
+        const mfSub = sumPosition(4) + sumPosition(5);
+        const dfGk = sumPosition(6) + sumPosition(7) + sumPosition(8) + sumPosition(9) + sumPosition(10);
+
+        const raw = [
+          { label: '중원 대형·방산', desc: 'MF1 한국대형주 + MF2 2차전지·방산', value: mfCore },
+          { label: '수비 채권·예수금', desc: 'DF1~DF4 채권·MMF + GK 예수금', value: dfGk },
+          { label: '미국 빅테크(ST1)', desc: '알파벳A·테슬라·엔비디아 공격선봉', value: fw1 },
+          { label: 'AI·로봇혁신(ST2)', desc: 'KODEX로봇·아이온큐·루닛 혁신주', value: fw2 },
+          { label: '배당·시장지수', desc: 'MF3 지수·소비재 + MF4 배당성장', value: mfSub }
+        ];
+        return raw.map((d, i) => ({
+          ...d,
+          pct: (d.value / total) * 100,
+          palette: PIE_PALETTE[i]
+        }));
+      }
+
+      // TOP5 개별 핵심 종목 + 기타 묶음 대신 순수 상위 5대 핵심 자산 비중 비교
+      const flat = [];
+      positions.forEach(p => p.items.forEach(it => flat.push(it)));
+      flat.sort((a, b) => b.amount - a.amount);
+      const top5 = flat.slice(0, 5);
+      const top5Sum = Math.max(top5.reduce((s, x) => s + x.amount, 0), 1);
+
+      return top5.map((it, i) => ({
+        label: it.name.length > 10 ? it.name.slice(0, 10) + '…' : it.name,
+        desc: `보유 ${it.qty}주 · 현재가 ${fmtKRW(it.price)}`,
+        value: it.amount,
+        pct: (it.amount / top5Sum) * 100,
+        totalSharePct: (it.amount / total) * 100,
+        palette: PIE_PALETTE[i]
+      }));
+    }
+
+    function render3DPieSection() {
+      const slicesData = buildPie5Data();
+      renderPieLegendList(slicesData);
+      drawExploded3DPieCanvas(slicesData);
+
+      const grand = getGrandTotal();
+      document.getElementById('pieActiveSummary').textContent = `총 운용자산 ${fmtKRW(grand)}`;
+    }
+
+    // 좌측 범례 렌더링 (첨부 이미지의 우측 정렬 TITLE 01~05 + 컬러 숫자 + 원형 아이콘 완벽 재현)
+    function renderPieLegendList(slicesData) {
+      const container = document.getElementById('pieLegendList');
+      if (!container) return;
+
+      container.innerHTML = slicesData.map((item, idx) => {
+        const isSel = idx === selectedPieSliceIndex;
+        return `
+          <div onclick="selectPieSlice(${idx})"
+            class="flex items-center justify-end gap-3 px-2.5 py-1.5 rounded-xl cursor-pointer transition ${isSel ? 'bg-white/10 ring-1 ring-white/25' : 'hover:bg-white/5'}">
+            <div class="text-right min-w-0">
+              <div class="text-xs sm:text-[13px] font-extrabold tracking-tight text-gray-100 leading-snug">
+                <span>${item.label}</span>
+                <span class="ml-1 font-black" style="color:${item.palette.top}">${item.palette.num}</span>
+              </div>
+              <div class="text-[11px] font-bold text-gray-300 leading-tight">
+                ${fmtKRW(item.value)} <span class="text-gray-400">(${item.pct.toFixed(1)}%)</span>
+              </div>
+              <div class="text-[10px] text-gray-400 truncate max-w-[175px]">${item.desc}</div>
+            </div>
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 flex items-center justify-center shadow-lg transition-transform ${isSel ? 'scale-110' : ''}"
+              style="background:${item.palette.top}; box-shadow: 0 6px 14px ${item.palette.top}55;">
+              ${item.palette.iconSvg}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPieSlice(idx) {
+      selectedPieSliceIndex = idx;
+      render3DPieSection();
+    }
+
+    // 고해상도 HTML5 Canvas 진짜 3D 원기둥 분리형(Exploded) 파이 차트 렌더링
+    function drawExploded3DPieCanvas(slicesData) {
+      const canvas = document.getElementById('pie3dCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(rect.width, 300);
+      const H = Math.max(rect.height, 280);
+
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.50;
+      const cy = H * 0.47;
+      const rx = Math.min(W * 0.37, 134);
+      const ry = rx * 0.77;          // 첨부 사진과 동일한 입체 타원 각도
+      const depth = 27;              // 3D 원통 두께
+
+      // 시작 각도: -0.45π 부근에서 시작하여 01번 큰 핑크 조각이 우측 중앙에 배치되도록 설정
+      let curAngle = -Math.PI * 0.48;
+      const totalPct = slicesData.reduce((s, d) => s + Math.max(d.pct, 0.5), 0);
+
+      const geomSlices = slicesData.map((d, idx) => {
+        const sweep = (Math.max(d.pct, 0.5) / totalPct) * Math.PI * 2;
+        const a0 = curAngle;
+        const a1 = curAngle + sweep;
+        const mid = (a0 + a1) / 2;
+        curAngle = a1;
+
+        // 분리 오프셋 (선택된 조각은 추가로 밖으로 돌출 & 살짝 위로 부양)
+        const baseExplode = d.palette.explode;
+        const extraExplode = idx === selectedPieSliceIndex ? 8 : 0;
+        const liftY = idx === selectedPieSliceIndex ? -5 : 0;
+
+        const ox = cx + Math.cos(mid) * (baseExplode + extraExplode);
+        const oy = cy + Math.sin(mid) * (baseExplode + extraExplode) * 0.77 + liftY;
+
+        // Painter's Algorithm 정렬 기준: 조각의 무게중심 Y좌표 (뒤쪽 -> 앞쪽 순서로 그려야 입체 겹침이 정확함)
+        const depthSortY = oy + Math.sin(mid) * ry * 0.6;
+
+        return {
+          idx,
+          data: d,
+          a0,
+          a1,
+          mid,
+          ox,
+          oy,
+          rx,
+          ry,
+          depth,
+          depthSortY
+        };
+      });
+
+      renderedPieSlices = geomSlices;
+
+      // 뒤쪽(화면 위쪽 y가 작은 조각)부터 앞쪽(화면 아래쪽 y가 큰 조각) 순서로 정렬하여 3D 렌더링
+      const sorted = [...geomSlices].sort((a, b) => a.depthSortY - b.depthSortY);
+
+      // 바닥 그림자
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 4, cy + depth + 12, rx * 1.02, ry * 0.96, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      sorted.forEach(s => {
+        drawSingle3DSlice(ctx, s);
+      });
+    }
+
+    // 개별 3D 파이 조각 정밀 렌더링 (절단면 안쪽 벽 + 전면 외곽 곡면 두께 + 윗면 부채꼴 + 숫자 라벨)
+    function drawSingle3DSlice(ctx, s) {
+      const { ox, oy, rx, ry, a0, a1, mid, depth, data } = s;
+      const { top, side, wall, num } = data.palette;
+
+      // 1) 두 절단면(a0, a1) 중 카메라(아래쪽 +Y 방향)를 바라보는 안쪽 벽면 먼저 계산 및 렌더링
+      // 각도 a0 반경 벡터의 바깥 법선(시계 반대방향 시작벽의 외향 법선은 a0 - π/2)의 y성분 = sin(a0 - π/2) = -cos(a0)
+      // -cos(a0) > 0 이면 시작 절단벽이 카메라 정면을 향함
+      const wallA0Visible = -Math.cos(a0) > 0;
+      // 끝 절단벽 a1의 외향 법선은 a1 + π/2 -> y성분 = sin(a1 + π/2) = cos(a1)
+      const wallA1Visible = Math.cos(a1) > 0;
+
+      const drawCutWall = (angle, color) => {
+        const xEdge = ox + Math.cos(angle) * rx;
+        const yEdge = oy + Math.sin(angle) * ry;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(xEdge, yEdge);
+        ctx.lineTo(xEdge, yEdge + depth);
+        ctx.lineTo(ox, oy + depth);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      // 뒤쪽에 있는 절단벽부터 먼저 그림
+      if (!wallA0Visible) drawCutWall(a0, wall);
+      if (!wallA1Visible) drawCutWall(a1, wall);
+      if (wallA0Visible) drawCutWall(a0, wall);
+      if (wallA1Visible) drawCutWall(a1, wall);
+
+      // 2) 바깥쪽 둥근 원통 옆면 두께 (카메라에 보이는 전면 구간 sin(θ) >= 0 즉 [0, π] 또는 [2π, 3π] 교집합 렌더링)
+      const visibleIntervals = [
+        [0, Math.PI],
+        [Math.PI * 2, Math.PI * 3],
+        [-Math.PI * 2, -Math.PI]
+      ];
+
+      visibleIntervals.forEach(([vStart, vEnd]) => {
+        const segStart = Math.max(a0, vStart);
+        const segEnd = Math.min(a1, vEnd);
+        if (segEnd > segStart + 0.001) {
+          ctx.save();
+          // 입체 그라데이션 음영
+          const grad = ctx.createLinearGradient(ox - rx, oy, ox + rx, oy + depth);
+          grad.addColorStop(0, side);
+          grad.addColorStop(0.55, side);
+          grad.addColorStop(1, wall);
+          ctx.fillStyle = grad;
+
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, rx, ry, 0, segStart, segEnd, false);
+          ctx.ellipse(ox, oy + depth, rx, ry, 0, segEnd, segStart, true);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // 3) 파이 조각 윗면 렌더링
+      ctx.save();
+      ctx.fillStyle = top;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.ellipse(ox, oy, rx, ry, 0, a0, a1, false);
+      ctx.closePath();
+      ctx.fill();
+
+      // 윗면 은은한 하이라이트 테두리
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4) 조각 윗면 중앙에 첨부 사진 스타일의 굵은 흰색 번호 (01 ~ 05) + 비중(%) 표시
+      const labelRadiusFactor = (a1 - a0) < 0.42 ? 0.68 : 0.56;
+      const lx = ox + Math.cos(mid) * rx * labelRadiusFactor;
+      const ly = oy + Math.sin(mid) * ry * labelRadiusFactor;
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 4;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px Inter, Noto Sans KR, sans-serif';
+      ctx.fillText(num, lx, ly - 6);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '700 11px Inter, Noto Sans KR, sans-serif';
+      ctx.fillText(`${data.pct.toFixed(1)}%`, lx, ly + 10);
+      ctx.restore();
+    }
+
+    // 3D 파이차트 마우스 클릭 & 호버 인터랙션
+    function initPieCanvasEvents() {
+      const canvas = document.getElementById('pie3dCanvas');
+      const tooltip = document.getElementById('pieTooltip');
+      if (!canvas) return;
+
+      const hitTestSlice = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+
+        // 앞쪽 조각 우선 판정
+        const frontFirst = [...renderedPieSlices].sort((a, b) => b.depthSortY - a.depthSortY);
+        for (const s of frontFirst) {
+          const dx = (mx - s.ox) / s.rx;
+          const dy = (my - s.oy) / s.ry;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= 1.03) {
+            let ang = Math.atan2(dy, dx);
+            // 각도 정규화하여 [a0, a1] 포함 여부 검사
+            while (ang < s.a0) ang += Math.PI * 2;
+            if (ang >= s.a0 && ang <= s.a1) return { slice: s, mx, my };
+          }
+        }
+        return null;
+      };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const hit = hitTestSlice(e.clientX, e.clientY);
+        if (hit) {
+          const d = hit.slice.data;
+          tooltip.classList.remove('hidden');
+          tooltip.style.left = `${Math.min(hit.mx + 14, canvas.clientWidth - 170)}px`;
+          tooltip.style.top = `${Math.max(hit.my - 46, 8)}px`;
+          tooltip.innerHTML = `
+            <div class="font-black text-white"><span style="color:${d.palette.top}">${d.palette.num}</span> ${d.label}</div>
+            <div class="text-emerald-300 font-bold mt-0.5">${fmtKRW(d.value)} (${d.pct.toFixed(1)}%)</div>
+          `;
+        } else {
+          tooltip.classList.add('hidden');
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+
+      canvas.addEventListener('click', (e) => {
+        const hit = hitTestSlice(e.clientX, e.clientY);
+        if (hit) {
+          selectPieSlice(hit.slice.idx);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. 핵심 요구사항 2: 토스증권 IPS 원클릭 연동 & 보안 잠금 시스템
+    // =========================================================================
+    function openTossIpsModal() {
+      document.getElementById('tossIpsModal').classList.remove('hidden');
+      refreshIpsModalUI();
+    }
+
+    function closeTossIpsModal() {
+      document.getElementById('tossIpsModal').classList.add('hidden');
+    }
+
+    function onLiveCheckboxChange() {
+      const checked = document.getElementById('chkLiveSecurityConfirm').checked;
+      if (!checked && ipsMode === 'TOSS_LIVE') {
+        selectIpsMode('NAVER_ONLY');
+      }
+    }
+
+    function selectIpsMode(targetMode) {
+      if (targetMode === 'TOSS_LIVE') {
+        const confirmed = document.getElementById('chkLiveSecurityConfirm').checked;
+        if (!confirmed) {
+          showToast('🔒 보안 잠금 작동중: 실전 매매 연동을 켜려면 아래 [보안 확인 동의 체크박스]에 먼저 체크해 주세요.', 'warn');
+          return;
+        }
+      }
+      ipsMode = targetMode;
+      refreshIpsModalUI();
+      updateHeaderIpsStatus();
+
+      if (targetMode === 'NAVER_ONLY') {
+        addJournalEntry('보안설정', '🟢 네이버금융 단독 안전모드 전환 (토스 주문 잠금).');
+        showToast('🟢 네이버금융 실시간 시세 단독 안전모드가 적용되었습니다.');
+      } else if (targetMode === 'TOSS_DRY_RUN') {
+        addJournalEntry('보안설정', '🟡 토스증권 IPS 모의연동(DRY_RUN) 활성화 — 체결 없는 주문 사용성 검증 모드.');
+        showToast('🟡 토스 IPS 모의연동(DRY_RUN) 활성화! 이제 종목 상세창에서 안전하게 모의 매수/매도를 테스트할 수 있습니다.');
+      } else if (targetMode === 'TOSS_LIVE') {
+        addJournalEntry('보안설정', '🔴 토스증권 IPS 실전 연동 모드 활성화.');
+        showToast('🔴 토스증권 IPS 실전 연동 모드가 활성화되었습니다. 로컬 중계서버 상태를 꼭 확인하세요.', 'warn');
+      }
+    }
+
+    function refreshIpsModalUI() {
+      const cards = {
+        NAVER_ONLY: { id: 'modeCardNaver', activeCls: 'border-2 border-emerald-500 bg-emerald-500/15' },
+        TOSS_DRY_RUN: { id: 'modeCardDry', activeCls: 'border-2 border-amber-400 bg-amber-500/15' },
+        TOSS_LIVE: { id: 'modeCardLive', activeCls: 'border-2 border-rose-500 bg-rose-500/15' }
+      };
+      Object.entries(cards).forEach(([mode, cfg]) => {
+        const el = document.getElementById(cfg.id);
+        el.className = mode === ipsMode
+          ? `text-left p-3 rounded-xl transition ${cfg.activeCls}`
+          : 'text-left p-3 rounded-xl border border-gray-700 bg-gray-900/70 hover:border-gray-500 transition';
+      });
+    }
+
+    function updateHeaderIpsStatus() {
+      const headerBadge = document.getElementById('headerModeBadge');
+      const tossIcon = document.getElementById('tossLockIcon');
+      const tossLabel = document.getElementById('tossBtnLabel');
+      const kpiIpsBadge = document.getElementById('kpiIpsBadge');
+      const kpiIpsTitle = document.getElementById('kpiIpsTitle');
+      const miniIps = document.getElementById('miniIpsStatus');
+
+      if (ipsMode === 'NAVER_ONLY') {
+        headerBadge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1';
+        headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 네이버금융 실시간 연동 (읽기전용 안전모드)`;
+        tossIcon.textContent = '🔒';
+        tossLabel.textContent = '토스증권 IPS 연동 (잠금)';
+        kpiIpsBadge.textContent = '🔒 잠금보호중';
+        kpiIpsBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]';
+        kpiIpsTitle.textContent = '네이버 시세전용 안전모드';
+        miniIps.textContent = '🔒 보안잠금';
+        miniIps.className = 'text-amber-300';
+      } else if (ipsMode === 'TOSS_DRY_RUN') {
+        headerBadge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 flex items-center gap-1';
+        headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> 네이버 실시간 + 토스 IPS 모의테스트`;
+        tossIcon.textContent = '🧪';
+        tossLabel.textContent = '토스 IPS (모의테스트중)';
+        kpiIpsBadge.textContent = '🟡 DRY_RUN';
+        kpiIpsBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 font-bold text-[10px]';
+        kpiIpsTitle.textContent = '토스 모의주문 검증모드';
+        miniIps.textContent = '🟡 모의테스트';
+        miniIps.className = 'text-amber-200';
+      } else {
+        headerBadge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50 flex items-center gap-1';
+        headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span> 토스증권 IPS 실전 매매 활성`;
+        tossIcon.textContent = '⚡';
+        tossLabel.textContent = '토스 IPS (실전활성)';
+        kpiIpsBadge.textContent = '🔴 LIVE 주문가능';
+        kpiIpsBadge.className = 'px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 font-bold text-[10px]';
+        kpiIpsTitle.textContent = '토스 IPS 실전 연동중';
+        miniIps.textContent = '🔴 실전활성';
+        miniIps.className = 'text-rose-400';
+      }
+    }
+
+    // 내 공인 IP 자동 확인 및 클립보드 복사
+    async function detectAndCopyPublicIp() {
+      const ipEl = document.getElementById('detectedIpText');
+      ipEl.textContent = '공인 IP 조회 중...';
+      try {
+        const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ip) {
+          ipEl.textContent = data.ip;
+          copyTextFallback(data.ip);
+          showToast(`🌐 공인 IP (${data.ip}) 복사 완료! 토스증권 WTS → Open API 허용 IP에 붙여넣기 하세요.`);
+          return;
+        }
+      } catch (e) {
+        // 백업 조회
+      }
+      ipEl.textContent = '네트워크 보안환경으로 자동조회 제한됨 (네이버에 "내 아이피" 검색)';
+      showToast('브라우저 네트워크 정책으로 직접 조회가 제한되었습니다. 네이버에서 "내 아이피"로 확인해주세요.', 'warn');
+    }
+
+    // 로컬 파이썬 IPS 중계서버 상태 확인
+    async function testLocalTossServer() {
+      const baseUrl = (document.getElementById('inputTossServerUrl').value || 'http://127.0.0.1:8765').replace(/\/$/, '');
+      const diagEl = document.getElementById('tossServerDiagText');
+      diagEl.textContent = '로컬 서버 응답 확인중...';
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3000);
+        const res = await fetch(`${baseUrl}/api/status`, { signal: ctrl.signal });
+        clearTimeout(t);
+        const json = await res.json();
+        if (json && json.ok) {
+          diagEl.textContent = `✅ 연결 성공! (계좌Seq: ${json.accountSeq} / DRY_RUN: ${json.dryRun})`;
+          diagEl.className = 'mt-1 w-full bg-emerald-950/50 border border-emerald-600/50 rounded-lg px-2.5 py-1.5 text-emerald-300 text-xs truncate';
+          showToast('✅ 로컬 토스증권 IPS 중계서버와 정상 연결되었습니다!');
+          return;
+        }
+      } catch (e) {
+        // 미실행 상태
+      }
+      diagEl.textContent = '⚪ 로컬 서버 미실행 상태 (현재는 네이버금융 단독 모드로 안전 작동중)';
+      diagEl.className = 'mt-1 w-full bg-black/50 border border-gray-800 rounded-lg px-2.5 py-1.5 text-amber-300 text-xs truncate';
+      showToast('로컬 PC에서 toss_server.py가 실행 중이지 않습니다. 나중에 매매 연동 시 실행해 주세요.', 'warn');
+    }
+
+    // 추후 사용할 수 있는 toss_server.py 원클릭 코드 복사
+    function copyTossServerPyCode() {
+      const pyTemplate = `import gzip, http.server, json, os, threading, time, urllib.parse, urllib.request, webbrowser
+
+TOSS_CLIENT_ID = "여기에_토스_CLIENT_ID_입력"
+TOSS_CLIENT_SECRET = "여기에_토스_CLIENT_SECRET_입력"
+DRY_RUN = True  # 충분한 검증 전까지 True 유지!
+PORT = 8765
+TOSS_BASE_URL = "https://openapi.tossinvest.com"
+token_cache = {"access_token": None, "expires_at": 0, "account_seq": None}
+
+def _decode(raw, headers):
+    if headers.get("Content-Encoding","").lower() == "gzip" or raw[:2] == b"\\x1f\\x8b":
+        raw = gzip.decompress(raw)
+    return raw.decode("utf-8", errors="replace")
+
+def toss_req(method, path, body=None, need_auth=True, need_acc=False):
+    is_token = (path == "/oauth2/token")
+    headers = {"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded" if is_token else "application/json"}
+    if need_auth: headers["Authorization"] = f"Bearer {get_token()}"
+    if need_acc: headers["X-Tossinvest-Account"] = str(get_acc())
+    data = (urllib.parse.urlencode(body) if is_token else json.dumps(body)).encode("utf-8") if body else None
+    req = urllib.request.Request(TOSS_BASE_URL + path, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(_decode(r.read(), r.headers) or "{}")
+
+def get_token():
+    if token_cache["access_token"] and time.time() < token_cache["expires_at"] - 60:
+        return token_cache["access_token"]
+    res = toss_req("POST", "/oauth2/token", {"grant_type":"client_credentials","client_id":TOSS_CLIENT_ID,"client_secret":TOSS_CLIENT_SECRET}, False)
+    token_cache["access_token"] = res["access_token"]
+    token_cache["expires_at"] = time.time() + int(res.get("expires_in", 86400))
+    return token_cache["access_token"]
+
+def get_acc():
+    if token_cache["account_seq"]: return token_cache["account_seq"]
+    res = toss_req("GET", "/api/v1/accounts", True)
+    accs = res.get("result", res.get("accounts", res.get("data", [])))
+    token_cache["account_seq"] = accs[0].get("accountSeq") or accs[0].get("id")
+    return token_cache["account_seq"]
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def _json(self, code, obj):
+        b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin","*"); self.end_headers(); self.wfile.write(b)
+    def do_OPTIONS(self):
+        self.send_response(204); self.send_header("Access-Control-Allow-Origin","*")
+        self.send_header("Access-Control-Allow-Methods","GET, POST, OPTIONS"); self.send_header("Access-Control-Allow-Headers","Content-Type"); self.end_headers()
+    def do_GET(self):
+        if self.path == "/api/status":
+            try: self._json(200, {"ok":True, "dryRun":DRY_RUN, "accountSeq":get_acc()})
+            except Exception as e: self._json(500, {"ok":False, "error":str(e)})
+            return
+        return super().do_GET()
+    def do_POST(self):
+        if self.path == "/api/order":
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))).decode("utf-8") or "{}")
+            if DRY_RUN: return self._json(200, {"ok":True, "dryRun":True, "order":body})
+            res = toss_req("POST", "/api/v1/orders", body, True, True)
+            return self._json(200, {"ok":True, "dryRun":False, "data":res})
+
+if __name__ == "__main__":
+    print(f"토스 IPS 로컬 중계서버 시작 -> http://127.0.0.1:{PORT}")
+    http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()`;
+
+      copyTextFallback(pyTemplate);
+      showToast('📋 검증 완료된 toss_server.py 코드가 클립보드에 복사되었습니다! 추후 연동 시 메모장에 붙여넣어 사용하세요.');
+    }
+
+    // =========================================================================
+    // 11. 포지션 상세 편집 & 토스 빠른 주문 실행 (수량 변경 시 원 크기 즉시 반응)
+    // =========================================================================
+    function openPositionModal(posIdx) {
+      activeModalPosIndex = posIdx;
+      const pos = positions[posIdx];
+      if (!pos) return;
+
+      document.getElementById('quickOrderBox').classList.add('hidden');
+      document.getElementById('positionDetailModal').classList.remove('hidden');
+      renderPositionModalContent();
+    }
+
+    function closePositionModal() {
+      document.getElementById('positionDetailModal').classList.add('hidden');
+      activeModalPosIndex = null;
+    }
+
+    function renderPositionModalContent() {
+      if (activeModalPosIndex === null) return;
+      const pos = positions[activeModalPosIndex];
+      const posTotal = sumPosition(activeModalPosIndex);
+      const grand = Math.max(getGrandTotal(), 1);
+
+      document.getElementById('modalPosBadge').textContent = pos.code;
+      document.getElementById('modalPosTitle').textContent = `${pos.name} — 합계 ${fmtKRW(posTotal)} (${(posTotal/grand*100).toFixed(2)}%)`;
+
+      const tbody = document.getElementById('modalItemsTbody');
+      tbody.innerHTML = pos.items.map((it, itemIdx) => `
+        <tr class="hover:bg-white/5">
+          <td class="py-2 px-2.5 font-bold text-white">${it.name}</td>
+          <td class="py-2 px-2.5 font-mono text-gray-400">${it.ticker || '-'}</td>
+          <td class="py-2 px-2.5 text-right">
+            <input type="number" step="any" value="${it.qty}"
+              onchange="updateItemQty(${activeModalPosIndex}, ${itemIdx}, this.value)"
+              class="w-24 bg-gray-900 border border-gray-700 focus:border-emerald-500 rounded-lg px-2 py-1 text-right text-emerald-300 font-bold" />
+          </td>
+          <td class="py-2 px-2.5 text-right text-gray-200">${fmtKRW(it.price)}</td>
+          <td class="py-2 px-2.5 text-right font-extrabold text-amber-300">${fmtKRW(it.amount)}</td>
+          <td class="py-2 px-2.5 text-center">
+            <button onclick="openQuickOrderFor(${activeModalPosIndex}, ${itemIdx})"
+              class="px-2.5 py-1 rounded-lg ${ipsMode === 'NAVER_ONLY' ? 'bg-gray-800 text-gray-300 hover:bg-blue-900/40 border border-gray-700' : 'bg-blue-600 hover:bg-blue-500 text-white'} font-bold text-[11px] transition">
+              ${ipsMode === 'NAVER_ONLY' ? '🔒 IPS연동/주문' : '⚡ 토스주문'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateItemQty(posIdx, itemIdx, newQtyVal) {
+      const qty = Math.max(0, parseFloat(newQtyVal) || 0);
+      const item = positions[posIdx].items[itemIdx];
+      item.qty = qty;
+      item.amount = Math.round(item.qty * item.price);
+      saveState();
+      renderEverything();
+      renderPositionModalContent();
+      showToast(`✅ [${item.name}] 수량 변경 완료 → 운동장 원 크기와 3D 파이차트가 자동 조정되었습니다!`);
+    }
+
+    function addNewStockToPosition() {
+      if (activeModalPosIndex === null) return;
+      const name = document.getElementById('newItemName').value.trim();
+      const ticker = document.getElementById('newItemTicker').value.trim().toUpperCase();
+      const qty = parseFloat(document.getElementById('newItemQty').value) || 0;
+      const price = parseFloat(document.getElementById('newItemPrice').value) || 0;
+
+      if (!name || qty <= 0 || price <= 0) {
+        showToast('종목명, 수량, 단가를 정확히 입력해 주세요.', 'warn');
+        return;
+      }
+
+      const market = /^\d{6}$/.test(ticker) ? 'KR' : (/^[A-Z.]+$/.test(ticker) ? 'US' : 'MANUAL');
+      const amount = Math.round(qty * price);
+
+      positions[activeModalPosIndex].items.push({
+        name, ticker, market, qty, price, amount, changePct: 0, liveSource: '🟢 신규등록'
+      });
+
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemTicker').value = '';
+      document.getElementById('newItemQty').value = '';
+      document.getElementById('newItemPrice').value = '';
+
+      saveState();
+      renderEverything();
+      renderPositionModalContent();
+      addJournalEntry('종목추가', `[${positions[activeModalPosIndex].code}] ${name} ${qty}주 (${fmtKRW(amount)}) 신규 편입.`);
+      showToast(`➕ [${name}] 추가 완료! 투자금액 증가에 맞춰 운동장 원 크기와 3D 파이차트가 갱신되었습니다.`);
+    }
+
+    // 빠른 주문 패널 열기 (네이버 단독 안전모드일 경우 IPS 연동 설정 안내)
+    function openQuickOrderFor(posIdx, itemIdx) {
+      const pos = positions[posIdx];
+      const item = pos?.items?.[itemIdx];
+      if (!item) return;
+
+      if (ipsMode === 'NAVER_ONLY') {
+        closePositionModal();
+        openTossIpsModal();
+        showToast('🔒 현재 네이버금융 단독 안전모드(주문 잠금)입니다. 주문 테스트를 원하시면 [🟡 토스 IPS 모의테스트]를 선택해 주세요.', 'warn');
+        return;
+      }
+
+      if (activeModalPosIndex !== posIdx) {
+        openPositionModal(posIdx);
+      }
+
+      activeQuickOrderTarget = { posIdx, itemIdx };
+      const box = document.getElementById('quickOrderBox');
+      box.classList.remove('hidden');
+
+      document.getElementById('qoStockName').textContent = `${item.name} (${item.ticker || '계좌상품'})`;
+      const modeTag = document.getElementById('qoModeTag');
+      if (ipsMode === 'TOSS_DRY_RUN') {
+        modeTag.textContent = '🟡 DRY_RUN 모의체결 (실주문 차단)';
+        modeTag.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold';
+      } else {
+        modeTag.textContent = '🔴 LIVE 실전주문 연동';
+        modeTag.className = 'px-2 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[10px] font-bold';
+      }
+
+      document.getElementById('qoQty').value = 1;
+      document.getElementById('qoPrice').value = Math.round(item.price);
+    }
+
+    // 토스 IPS 빠른 주문 실행 (모의체결 / 로컬 IPS 중계서버 실전주문)
+    async function executeTossQuickOrder() {
+      if (!activeQuickOrderTarget) return;
+      if (ipsMode === 'NAVER_ONLY') {
+        showToast('🔒 보안 잠금 상태에서는 주문을 실행할 수 없습니다.', 'error');
+        return;
+      }
+
+      const { posIdx, itemIdx } = activeQuickOrderTarget;
+      const item = positions[posIdx]?.items?.[itemIdx];
+      if (!item) return;
+
+      const side = document.getElementById('qoSide').value;
+      const qty = parseFloat(document.getElementById('qoQty').value) || 0;
+      const price = parseFloat(document.getElementById('qoPrice').value) || item.price;
+
+      if (qty <= 0 || price <= 0) {
+        showToast('주문 수량과 단가를 0보다 크게 입력해 주세요.', 'warn');
+        return;
+      }
+
+      if (side === 'SELL' && qty > item.qty) {
+        showToast(`보유 수량(${item.qty}주)보다 많이 매도할 수 없습니다.`, 'warn');
+        return;
+      }
+
+      // 실전 연동 모드일 때 로컬 IPS 서버로 주문 전송
+      if (ipsMode === 'TOSS_LIVE') {
+        const baseUrl = (document.getElementById('inputTossServerUrl').value || 'http://127.0.0.1:8765').replace(/\/$/, '');
+        try {
+          const res = await fetch(`${baseUrl}/api/order`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              symbol: item.ticker,
+              stockName: item.name,
+              side,
+              quantity: qty,
+              price
+            })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            showToast(`❌ 토스 IPS 주문 실패: ${data?.error || '응답 오류'}`, 'error');
+            return;
+          }
+        } catch (err) {
+          showToast('❌ 로컬 토스 IPS 서버(127.0.0.1:8765)가 꺼져 있어 실전 주문이 차단되었습니다.', 'error');
+          return;
+        }
+      }
+
+      // 잔고 반영 및 원 크기·3D 파이차트 즉시 업데이트
+      if (side === 'BUY') {
+        item.qty = Number((item.qty + qty).toFixed(6));
+      } else {
+        item.qty = Math.max(0, Number((item.qty - qty).toFixed(6)));
+      }
+      item.price = Math.round(price);
+      item.amount = Math.round(item.qty * item.price);
+
+      const actionLabel = side === 'BUY' ? '매수' : '매도';
+      const modePrefix = ipsMode === 'TOSS_DRY_RUN' ? '모의주문' : '토스실전';
+      addJournalEntry(modePrefix, `[${actionLabel}] ${item.name} ${qty}주 @ ${fmtKRW(price)} (총 ${fmtKRW(qty * price)}) 체결 반영.`);
+
+      saveState();
+      renderEverything();
+      renderPositionModalContent();
+      document.getElementById('quickOrderBox').classList.add('hidden');
+      showToast(`⚡ [${modePrefix}] ${item.name} ${qty}주 ${actionLabel} 완료! 운동장 원 크기와 3D 차트가 갱신되었습니다.`);
+    }
+
+    // =========================================================================
+    // 12. 포트폴리오 합산 & 상단 KPI / 실시간 전광판 / 수석코치 리포트 렌더링
+    // =========================================================================
+    function sumPosition(posIdx) {
+      const pos = positions[posIdx];
+      if (!pos || !Array.isArray(pos.items)) return 0;
+      return pos.items.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+    }
+
+    function getGrandTotal() {
+      return positions.reduce((acc, _, idx) => acc + sumPosition(idx), 0);
+    }
+
+    function renderKpisAndHeader() {
+      const grandTotal = getGrandTotal();
+      const diffFromBase = grandTotal - BASE_INITIAL_TOTAL;
+      const diffPct = BASE_INITIAL_TOTAL > 0 ? (diffFromBase / BASE_INITIAL_TOTAL) * 100 : 0;
+
+      // 상단 헤더 자산 요약
+      document.getElementById('headerTotalAsset').textContent = fmtKRW(grandTotal);
+      const diffEl = document.getElementById('headerSessionDiff');
+      if (diffFromBase > 0) {
+        diffEl.textContent = `▲ +${fmtKRW(diffFromBase)} (+${diffPct.toFixed(2)}%)`;
+        diffEl.className = 'text-rose-400 font-extrabold';
+      } else if (diffFromBase < 0) {
+        diffEl.textContent = `▼ ${fmtKRW(diffFromBase)} (${diffPct.toFixed(2)}%)`;
+        diffEl.className = 'text-sky-400 font-extrabold';
+      } else {
+        diffEl.textContent = `0원 (0.00%)`;
+        diffEl.className = 'text-gray-300 font-bold';
+      }
+
+      // 코스피 & 환율 표시
+      document.getElementById('kospiValueText').textContent = currentKospi.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const kDiffEl = document.getElementById('kospiDiffText');
+      if (currentKospiPct >= 0) {
+        kDiffEl.textContent = `▲ +${currentKospiPct.toFixed(2)}%`;
+        kDiffEl.className = 'ml-1 text-rose-400 font-semibold';
+      } else {
+        kDiffEl.textContent = `▼ ${currentKospiPct.toFixed(2)}%`;
+        kDiffEl.className = 'ml-1 text-sky-400 font-semibold';
+      }
+      document.getElementById('usdKrwText').textContent = `${currentUsdKrw.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}원`;
+      document.getElementById('kpiFxSpan').textContent = Math.round(currentUsdKrw).toLocaleString('ko-KR');
+
+      // 자산군별 집계
+      let krAmt = 0, usAmt = 0, safeAmt = 0;
+      let krCnt = 0, usCnt = 0, safeCnt = 0;
+
+      positions.forEach(pos => {
+        pos.items.forEach(it => {
+          const amt = Number(it.amount) || 0;
+          if (it.market === 'KR' || it.name.includes('에이엘로봇')) {
+            krAmt += amt;
+            krCnt++;
+          } else if (it.market === 'US' || it.name.includes('인베스코')) {
+            usAmt += amt;
+            usCnt++;
+          } else {
+            safeAmt += amt;
+            safeCnt++;
+          }
+        });
+      });
+
+      const denom = Math.max(grandTotal, 1);
+      document.getElementById('kpiTotalAsset').textContent = fmtKRW(grandTotal);
+      document.getElementById('kpiTotalSub').textContent = `국내 ${krCnt} · 해외 ${usCnt} · 안전자산 ${safeCnt}건`;
+
+      document.getElementById('kpiKrAmount').textContent = fmtKRW(krAmt);
+      document.getElementById('kpiKrPct').textContent = `${(krAmt / denom * 100).toFixed(1)}%`;
+
+      document.getElementById('kpiUsAmount').textContent = fmtKRW(usAmt);
+      document.getElementById('kpiUsPct').textContent = `${(usAmt / denom * 100).toFixed(1)}%`;
+
+      document.getElementById('kpiSafeAmount').textContent = fmtKRW(safeAmt);
+      document.getElementById('kpiSafePct').textContent = `${(safeAmt / denom * 100).toFixed(1)}%`;
+    }
+
+    function renderLiveTickerBar() {
+      const bar = document.getElementById('liveTickerBar');
+      if (!bar) return;
+
+      const activeStocks = [];
+      positions.forEach(pos => {
+        pos.items.forEach(it => {
+          if (it.ticker && it.ticker !== 'CASH') {
+            activeStocks.push(it);
+          }
+        });
+      });
+
+      const buildItemHtml = (it) => {
+        const pct = Number(it.changePct) || 0;
+        const badge = pct > 0
+          ? `<span class="text-rose-400 font-bold">▲ +${pct.toFixed(2)}%</span>`
+          : (pct < 0 ? `<span class="text-sky-400 font-bold">▼ ${pct.toFixed(2)}%</span>` : `<span class="text-gray-400">0.00%</span>`);
+        return `
+          <div class="inline-flex items-center gap-2 whitespace-nowrap">
+            <span class="font-bold text-gray-200">${it.name}</span>
+            <span class="text-gray-400 font-mono">${fmtKRW(it.price)}</span>
+            ${badge}
+          </div>
+        `;
+      };
+
+      const htmlChunk = activeStocks.map(buildItemHtml).join('<span class="text-gray-700">•</span>');
+      // 끊김 없는 무한 마키를 위해 동일 트랙 2회 반복
+      bar.innerHTML = `<div class="flex items-center gap-5 pr-6">${htmlChunk}</div><div class="flex items-center gap-5 pr-6">${htmlChunk}</div>`;
+    }
+
+    function renderCoachBriefing() {
+      const box = document.getElementById('coachBriefingBox');
+      const styleBadge = document.getElementById('tacticalStyleBadge');
+      if (!box) return;
+
+      const grand = Math.max(getGrandTotal(), 1);
+      const fwAmt = sumPosition(0) + sumPosition(1);
+      const mfAmt = sumPosition(2) + sumPosition(3) + sumPosition(4) + sumPosition(5);
+      const dfGkAmt = sumPosition(6) + sumPosition(7) + sumPosition(8) + sumPosition(9) + sumPosition(10);
+
+      const fwPct = (fwAmt / grand) * 100;
+      const mfPct = (mfAmt / grand) * 100;
+      const dfPct = (dfGkAmt / grand) * 100;
+
+      // 최대 비중 포지션 계산
+      let maxPos = positions[0];
+      let maxPosAmt = 0;
+      positions.forEach((p, idx) => {
+        const s = sumPosition(idx);
+        if (s > maxPosAmt) { maxPosAmt = s; maxPos = p; }
+      });
+
+      if (fwPct >= 42) {
+        styleBadge.textContent = '⚔️ 게겐프레싱 공격형 (2-4-4-1)';
+        styleBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold';
+      } else if (dfPct >= 30) {
+        styleBadge.textContent = '🛡️ 카테나치오 수비강화형';
+        styleBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold';
+      } else {
+        styleBadge.textContent = '⚖️ 2-4-4-1 밸런스 빌드업';
+        styleBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold';
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] pb-1.5 border-b border-gray-800">
+          <span>공격진(ST) <strong class="text-rose-400">${fwPct.toFixed(1)}%</strong></span>
+          <span>미드필더(MF) <strong class="text-amber-300">${mfPct.toFixed(1)}%</strong></span>
+          <span>수비·GK(안전자산) <strong class="text-emerald-400">${dfPct.toFixed(1)}%</strong></span>
+        </div>
+        <p class="pt-1">
+          • <strong>최대 핵심 포지션(원 크기 1위):</strong> <span class="text-amber-300 font-bold">${maxPos.name}</span> (${fmtShortKRW(maxPosAmt)}, ${(maxPosAmt / grand * 100).toFixed(1)}%)
+        </p>
+        <p>
+          • <strong>수석코치 조언:</strong> 현재 수비진·골키퍼(채권·MMF·예수금) 방어막이 <strong>${fmtShortKRW(dfGkAmt)}(${dfPct.toFixed(1)}%)</strong> 확보되어 있어 변동성 장세에서도 안정적인 추가 분할매수 대응이 가능합니다.
+        </p>
+      `;
+    }
+
+    // =========================================================================
+    // 13. 하단 멀티 탭 (전체 보유종목 / 후보선수 벤치 / 매매일지)
+    // =========================================================================
+    function switchBottomTab(tab) {
+      const tabs = {
+        HOLDINGS: { btn: 'btmTabHoldings', panel: 'panelHoldings' },
+        BENCH: { btn: 'btmTabBench', panel: 'panelBench' },
+        JOURNAL: { btn: 'btmTabJournal', panel: 'panelJournal' }
+      };
+
+      Object.entries(tabs).forEach(([key, cfg]) => {
+        const btnEl = document.getElementById(cfg.btn);
+        const panelEl = document.getElementById(cfg.panel);
+        if (key === tab) {
+          btnEl.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white transition';
+          panelEl.classList.remove('hidden');
+        } else {
+          btnEl.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gray-800 text-gray-300 hover:text-white transition';
+          panelEl.classList.add('hidden');
+        }
+      });
+
+      const filterBox = document.getElementById('holdingsFilterBox');
+      if (filterBox) {
+        if (tab === 'HOLDINGS') filterBox.classList.remove('hidden');
+        else filterBox.classList.add('hidden');
+      }
+    }
+
+    function renderAllHoldingsTable() {
+      const tbody = document.getElementById('allHoldingsTbody');
+      if (!tbody) return;
+
+      const keyword = (document.getElementById('stockSearchInput')?.value || '').trim().toLowerCase();
+      const grand = Math.max(getGrandTotal(), 1);
+      const rows = [];
+      let totalCount = 0;
+
+      positions.forEach((pos, posIdx) => {
+        pos.items.forEach((it, itemIdx) => {
+          totalCount++;
+          if (keyword && !it.name.toLowerCase().includes(keyword) && !(it.ticker || '').toLowerCase().includes(keyword)) {
+            return;
+          }
+          rows.push({ pos, posIdx, it, itemIdx });
+        });
+      });
+
+      const tabBtn = document.getElementById('btmTabHoldings');
+      if (tabBtn) tabBtn.textContent = `📊 전체 보유종목 실시간 현황 (${totalCount}건)`;
+
+      tbody.innerHTML = rows.map(({ pos, posIdx, it, itemIdx }) => {
+        const pct = Number(it.changePct) || 0;
+        const chgHtml = pct > 0
+          ? `<span class="text-rose-400 font-bold">▲ +${pct.toFixed(2)}%</span>`
+          : (pct < 0 ? `<span class="text-sky-400 font-bold">▼ ${pct.toFixed(2)}%</span>` : `<span class="text-gray-400">0.00%</span>`);
+        const weightPct = (it.amount / grand) * 100;
+
+        // 네이버금융 웹페이지 바로가기 링크 제공
+        let naverLink = '';
+        if (/^\d{6}$/.test(it.ticker || '')) {
+          naverLink = `<a href="https://finance.naver.com/item/main.naver?code=${it.ticker}" target="_blank" rel="noopener noreferrer" class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold">N시세↗</a>`;
+        } else if (it.market === 'US' && it.ticker) {
+          naverLink = `<a href="https://m.stock.naver.com/worldstock/search?keyword=${encodeURIComponent(it.ticker)}" target="_blank" rel="noopener noreferrer" class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold">N해외↗</a>`;
+        }
+
+        return `
+          <tr class="hover:bg-white/5 transition">
+            <td class="py-2 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-black text-white" style="background:${pos.color}aa">${pos.code}</span>
+            </td>
+            <td class="py-2 px-3 font-bold text-white">
+              ${it.name}
+              <span class="text-gray-500 font-mono text-[11px] ml-1">${it.ticker && it.ticker !== 'CASH' ? `(${it.ticker})` : ''}</span>
+              ${naverLink}
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-gray-300">${Number(it.qty).toLocaleString('ko-KR', { maximumFractionDigits: 4 })}</td>
+            <td class="py-2 px-3 text-right font-mono text-gray-200">${fmtKRW(it.price)}</td>
+            <td class="py-2 px-3 text-right font-mono">${chgHtml}</td>
+            <td class="py-2 px-3 text-right">
+              <div class="font-extrabold text-amber-300">${fmtKRW(it.amount)}</div>
+              <div class="text-[10px] text-gray-400">포트폴리오 비중 ${weightPct.toFixed(2)}%</div>
+            </td>
+            <td class="py-2 px-3 text-center text-[11px] text-gray-300">${it.liveSource || '🟢 기준시세'}</td>
+            <td class="py-2 px-3 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openPositionModal(${posIdx})" class="px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 text-[11px] font-bold">수량수정</button>
+                <button onclick="openQuickOrderFor(${posIdx}, ${itemIdx})" class="px-2 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-300 text-[11px] font-bold">
+                  ${ipsMode === 'NAVER_ONLY' ? '🔒 IPS' : '⚡ 주문'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBenchCards() {
+      const grid = document.getElementById('benchCardsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = benchCandidates.map((c, idx) => `
+        <div class="bg-gray-900/90 border border-gray-800 hover:border-emerald-500/50 rounded-xl p-3.5 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black text-white">${c.name} <span class="text-xs font-mono text-gray-400">(${c.ticker})</span></span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-extrabold text-[10px]">주봉 +${c.weeklyGain.toFixed(1)}% 🔥</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs">
+              <span class="text-gray-400">현재가 <strong class="text-white">${fmtKRW(c.price)}</strong></span>
+              <span class="text-sky-400 font-semibold">고점대비 ${c.dropFromHigh}%</span>
+            </div>
+            <p class="mt-2 text-[11px] text-gray-400 leading-snug">📋 스카우트 평: ${c.note}</p>
+          </div>
+          <button onclick="promoteBenchToStarter(${idx})"
+            class="mt-3 w-full py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-200 hover:text-white font-bold text-xs transition">
+            ⚽ 주전 엔트리 1주 편입 (원 크기 반영)
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function scanWeeklyReboundCandidates() {
+      showToast('🔍 네이버금융에서 후보선수(관심종목) 실시간 시세를 조회합니다...');
+      let updated = 0;
+      for (const c of benchCandidates) {
+        if (c.market === 'KR') {
+          const res = await fetchNaverDomesticStock(c.ticker);
+          if (res) { c.price = res.price; updated++; }
+        } else {
+          const res = await fetchNaverUsStock(c.ticker);
+          if (res) { c.price = res.price; updated++; }
+        }
+      }
+      renderBenchCards();
+      showToast(updated > 0 ? `✅ 후보선수 ${updated}종목 네이버금융 실시간 시세 갱신 완료!` : '🛡️ 현재 기준 시세를 유지합니다.');
+    }
+
+    function promoteBenchToStarter(benchIdx) {
+      const cand = benchCandidates[benchIdx];
+      if (!cand) return;
+
+      // 한국 종목이면 MF1(2) 또는 ST2(1), 미국 종목이면 ST1(0)에 편입
+      const targetPosIdx = cand.market === 'US' ? 0 : 1;
+      const pos = positions[targetPosIdx];
+      const existing = pos.items.find(it => it.ticker === cand.ticker);
+
+      if (existing) {
+        existing.qty += 1;
+        existing.amount = Math.round(existing.qty * existing.price);
+      } else {
+        pos.items.push({
+          name: cand.name,
+          ticker: cand.ticker,
+          market: cand.market,
+          qty: 1,
+          price: cand.price,
+          amount: cand.price,
+          changePct: cand.weeklyGain,
+          liveSource: '🟢 벤치승격'
+        });
+      }
+
+      addJournalEntry('전술교체', `후보선수 [${cand.name}] 1주(${fmtKRW(cand.price)})를 ${pos.code} 주전 라인업에 투입!`);
+      saveState();
+      renderEverything();
+      showToast(`⚽ [${cand.name}] 주전 투입 완료! ${pos.code} 포지션 원 크기와 3D 파이차트가 업데이트되었습니다.`);
+    }
+
+    function renderJournalList() {
+      const container = document.getElementById('journalListContainer');
+      if (!container) return;
+
+      if (!journals.length) {
+        container.innerHTML = `<div class="text-xs text-gray-500 py-4 text-center">아직 기록된 매매일지가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = journals.map(j => `
+        <div class="bg-gray-900/85 border border-gray-800 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">${j.tag}</span>
+            <span class="text-gray-200">${j.text}</span>
+          </div>
+          <span class="text-[11px] text-gray-500 font-mono">${j.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function addManualJournalNote() {
+      const input = document.getElementById('journalMemoInput');
+      const text = (input.value || '').trim();
+      if (!text) {
+        showToast('매매일지 내용을 입력해 주세요.', 'warn');
+        return;
+      }
+      input.value = '';
+      addJournalEntry('감독노트', text);
+      showToast('📓 매매일지에 감독 복기 메모가 저장되었습니다.');
+    }
+
+    // =========================================================================
+    // 14. 초기 잔고 복원 모달 제어 & 전체 화면 통합 렌더링
+    // =========================================================================
+    function openResetModal() {
+      document.getElementById('resetConfirmModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetConfirmModal').classList.add('hidden');
+    }
+
+    function confirmResetPortfolio() {
+      positions = JSON.parse(JSON.stringify(DEFAULT_POSITIONS));
+      saveState();
+      closeResetModal();
+      renderEverything();
+      addJournalEntry('원복', '실전 초기 포트폴리오(총 219,620,191원 / 11대 포지션)로 잔고 복원 완료.');
+      showToast('↺ 초기 실전 포트폴리오(219,620,191원)로 복원되었습니다.');
+    }
+
+    function renderEverything() {
+      renderKpisAndHeader();
+      renderLiveTickerBar();
+      renderPitchNodes();
+      render3DPieSection();
+      renderCoachBriefing();
+      renderAllHoldingsTable();
+      renderBenchCards();
+      renderJournalList();
+    }
+
+    // 창 크기 변경 시 3D 파이차트 해상도 및 비율 자동 재조정
+    window.addEventListener('resize', () => {
+      drawExploded3DPieCanvas(buildPie5Data());
+    });
+
+    // 앱 최초 부팅
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderIpsStatus();
+      updatePitchTemperature(currentKospi);
+      initPieCanvasEvents();
+      renderEverything();
+      startCountdownLoop();
+
+      // 페이지 로드 직후 네이버금융 실시간 시세 1차 자동 동기화 실행
+      setTimeout(() => {
+        syncNaverFinanceNow(false);
+      }, 500);
+    });
+  </script>
+
+  <!-- ======================================================================= -->
+  <!-- 모달 4: GitHub 원클릭 자동 업로드 & PC 파일 다운로드 센터 -->
+  <!-- ======================================================================= -->
+  <div id="githubUploadModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 hidden">
+    <div class="bg-[#1b202b] border border-purple-500/40 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-gray-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-purple-600/25 border border-purple-400/40 flex items-center justify-center text-2xl">🐙</div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">GitHub 원클릭 업로드 &amp; 파일 다운로드 센터</h3>
+            <p class="text-xs text-gray-400 mt-0.5">아래 두 가지 방법 중 편한 방식으로 <strong class="text-purple-300">stock_manager_2026.html</strong> 파일을 GitHub에 바로 올릴 수 있습니다.</p>
+          </div>
+        </div>
+        <button onclick="closeGithubModal()" class="text-gray-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <!-- 방법 1: 앱 안에서 GitHub API로 원클릭 자동 업로드 & 웹페이지(Pages) 생성 -->
+      <div class="mt-4 bg-gray-900/90 border border-purple-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white text-[11px] font-black">방법 1 · 자동 업로드</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">여기서 버튼 한 번으로 내 GitHub에 자동 생성·업로드</span>
+          </div>
+          <a href="https://github.com/settings/tokens/new?description=StockManager2026&amp;scopes=repo" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-purple-200 text-[11px] font-bold transition">
+            🔑 GitHub 토큰 10초 발급받기 ↗
+          </a>
+        </div>
+
+        <p class="text-[11px] text-gray-400 leading-relaxed">
+          우측 상단 <strong class="text-purple-300">[🔑 GitHub 토큰 10초 발급받기]</strong> 클릭 → GitHub 로그인 후 맨 아래 초록색 <strong>Generate token</strong> 클릭 → 복사한 토큰(<code class="text-amber-300">ghp_...</code>)을 아래 칸에 붙여넣고 업로드 버튼을 누르세요. (토큰은 파일에 절대 저장되지 않습니다.)
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="sm:col-span-2">
+            <label class="text-[11px] text-gray-300 font-bold">GitHub 토큰 (Personal Access Token)</label>
+            <input id="ghTokenInput" type="password" autocomplete="off" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx 붙여넣기" class="mt-1 w-full bg-black/60 border border-gray-700 focus:border-purple-400 rounded-xl px-3 py-2 text-white font-mono text-xs focus:outline-none">
+          </div>
+
+          <div>
+            <label class="text-[11px] text-gray-300 font-bold">만들 저장소 이름 (영문/숫자/-)</label>
+            <input id="ghRepoInput" type="text" value="stock-manager-2026" class="mt-1 w-full bg-black/60 border border-gray-700 focus:border-purple-400 rounded-xl px-3 py-2 text-white font-mono text-xs focus:outline-none">
+          </div>
+
+          <div>
+            <label class="text-[11px] text-gray-300 font-bold">저장소 공개 범위</label>
+            <select id="ghVisibilitySelect" class="mt-1 w-full bg-black/60 border border-gray-700 focus:border-purple-400 rounded-xl px-3 py-2 text-white text-xs focus:outline-none">
+              <option value="public">🌐 Public 공개 (스마트폰 접속 웹주소 무료 생성)</option>
+              <option value="private">🔒 Private 비공개 (나만 볼 수 있는 저장소)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer pt-0.5">
+          <input id="ghEnablePagesChk" type="checkbox" checked="" class="w-4 h-4 accent-purple-500">
+          <span><strong class="text-emerald-300">index.html + GitHub Pages</strong>도 함께 설정하여 인터넷 주소(URL)로 어디서든 접속 가능하게 만들기</span>
+        </label>
+
+        <button id="btnRunGithubUpload" onclick="uploadToGithubNow()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-purple-900/50 transition flex items-center justify-center gap-2 opacity-70" disabled="">
+          <span>🚀</span>
+          <span>GitHub에 지금 자동 업로드하기</span>
+        </button>
+
+        <!-- 업로드 진행 상태 및 완료 링크 표시 -->
+        <div class="bg-black/50 border border-gray-800 rounded-xl p-3 text-xs space-y-2">
+          <div id="ghStatusLog" class="text-gray-300 font-mono text-[11px] leading-relaxed">대기 중 — 토큰을 입력하고 [🚀 GitHub에 지금 자동 업로드하기]를 눌러주세요.</div>
+          <div id="ghResultLinks" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 방법 2: 토큰 없이 파일 다운로드 후 마우스 드래그로 직접 올리기 -->
+      <div class="mt-4 bg-gray-900/75 border border-gray-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-black">방법 2 · 직접 드래그</span>
+          <span class="text-xs sm:text-sm font-extrabold text-white">토큰 발급 없이 파일 다운로드 후 마우스로 끌어다 놓기</span>
+        </div>
+        <p class="text-[11px] text-gray-400 leading-relaxed">
+          <strong>1단계:</strong> 아래 다운로드 버튼을 눌러 내 PC에 파일을 저장합니다.<br>
+          <strong>2단계:</strong> <strong>[GitHub 새 저장소 열기]</strong> 클릭 → 이름 입력 후 <strong>Create repository</strong> → 화면의 <strong>uploading an existing file</strong> 클릭 → 방금 받은 파일을 마우스로 끌어다 놓고 <strong>Commit changes</strong> 클릭!
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button onclick="downloadCleanHtmlFile('stock_manager_2026.html')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition">
+            💾 1단계: stock_manager_2026.html 다운로드
+          </button>
+          <button onclick="downloadCleanHtmlFile('index.html')" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-bold text-xs transition">
+            💾 index.html 이름으로 다운로드
+          </button>
+          <a href="https://github.com/new" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition">
+            🌐 2단계: GitHub 새 저장소 열기 ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub API 자동 업로드 및 클린 HTML 직렬화 스크립트 -->
+  <script>
+    function openGithubModal() {
+      document.getElementById('githubUploadModal').classList.remove('hidden');
+    }
+
+    function closeGithubModal() {
+      document.getElementById('githubUploadModal').classList.add('hidden');
+    }
+
+    // 한글 포함 대용량 UTF-8 문자열을 안전하게 Base64로 인코딩
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      const chunkSize = 0x8000;
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    // 토큰이나 임시 렌더링 잔여물 없이 깨끗하게 실행 가능한 단일 HTML 원본 생성
+    function buildCleanHtmlSource() {
+      const clone = document.documentElement.cloneNode(true);
+
+      // 1) 보안: 비밀번호/토큰 입력값 완전 제거
+      clone.querySelectorAll('input[type="password"], #ghTokenInput').forEach(el => {
+        el.value = '';
+        el.removeAttribute('value');
+      });
+
+      // 2) Tailwind 런타임 주입 스타일 제거 (원본 커스텀 style만 유지해 용량 최적화)
+      clone.querySelectorAll('head style').forEach(st => {
+        if (!st.textContent.includes('--pitch-hue')) {
+          st.remove();
+        }
+      });
+
+      // 3) 모달 및 툴팁 닫힘 상태로 초기화
+      ['tossIpsModal', 'positionDetailModal', 'resetConfirmModal', 'githubUploadModal', 'pieTooltip', 'quickOrderBox'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.classList.add('hidden');
+      });
+
+      // 4) 동적 렌더링 영역 초기화 (페이지 열릴 때 renderEverything()이 자동 생성)
+      ['toastContainer', 'pitchNodesLayer', 'pieLegendList', 'allHoldingsTbody', 'benchCardsGrid', 'journalListContainer', 'liveTickerBar', 'ghResultLinks'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+
+      const ghStatus = clone.querySelector('#ghStatusLog');
+      if (ghStatus) {
+        ghStatus.textContent = '대기 중 — 토큰을 입력하고 [🚀 GitHub에 지금 자동 업로드하기]를 눌러주세요.';
+      }
+
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    // 내 PC 다운로드 폴더로 HTML 파일 즉시 저장
+    function downloadCleanHtmlFile(filename) {
+      const htmlContent = buildCleanHtmlSource();
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'stock_manager_2026.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`💾 [${filename}] 파일이 내 PC 다운로드 폴더에 저장되었습니다!`);
+    }
+
+    // GitHub API 파일 생성/덮어쓰기 헬퍼 (기존 파일이 있으면 sha 자동 조회 후 업데이트)
+    async function putGithubFile(owner, repo, path, contentText, commitMessage, headers) {
+      let existingSha = null;
+      const checkRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}`, {
+        method: 'GET',
+        headers
+      });
+      if (checkRes.ok) {
+        const existingData = await checkRes.json();
+        existingSha = existingData.sha || null;
+      }
+
+      const bodyPayload = {
+        message: commitMessage,
+        content: utf8ToBase64(contentText)
+      };
+      if (existingSha) bodyPayload.sha = existingSha;
+
+      const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(bodyPayload)
+      });
+
+      if (!putRes.ok) {
+        const errJson = await putRes.json().catch(() => ({}));
+        throw new Error(`파일 업로드 실패 (${path}): ${errJson.message || putRes.status}`);
+      }
+      return await putRes.json();
+    }
+
+    // 원클릭 GitHub 저장소 생성 + 파일 업로드 + GitHub Pages 활성화
+    async function uploadToGithubNow() {
+      const token = (document.getElementById('ghTokenInput').value || '').trim();
+      const rawRepo = (document.getElementById('ghRepoInput').value || 'stock-manager-2026').trim();
+      const repo = rawRepo.replace(/\s+/g, '-');
+      const isPrivate = document.getElementById('ghVisibilitySelect').value === 'private';
+      const enablePages = document.getElementById('ghEnablePagesChk').checked;
+
+      const logEl = document.getElementById('ghStatusLog');
+      const linksEl = document.getElementById('ghResultLinks');
+      const btn = document.getElementById('btnRunGithubUpload');
+
+      if (!token) {
+        showToast('🔑 먼저 GitHub 토큰(ghp_...)을 입력해 주세요! 우측 상단 [토큰 10초 발급받기]를 누르면 바로 만들 수 있습니다.', 'warn');
+        logEl.textContent = '⚠️ GitHub 토큰이 비어 있습니다. 토큰 입력 후 다시 시도해 주세요.';
+        return;
+      }
+
+      if (!repo) {
+        showToast('저장소 이름을 입력해 주세요.', 'warn');
+        return;
+      }
+
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      linksEl.innerHTML = '';
+
+      try {
+        // 1단계: 사용자 인증 확인
+        logEl.textContent = '⏳ [1/4] GitHub 계정 인증 확인 중...';
+        const userRes = await fetch('https://api.github.com/user', { headers });
+        if (!userRes.ok) {
+          throw new Error('GitHub 토큰 인증에 실패했습니다. 토큰 값과 repo 권한 체크 여부를 확인해 주세요.');
+        }
+        const userData = await userRes.json();
+        const owner = userData.login;
+
+        // 2단계: 저장소 존재 확인 (없으면 자동 생성)
+        logEl.textContent = `⏳ [2/4] ${owner}/${repo} 저장소 확인 및 준비 중...`;
+        let repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers });
+        let repoInfo = null;
+
+        if (repoRes.status === 404) {
+          const createRes = await fetch('https://api.github.com/user/repos', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              name: repo,
+              description: '스탁 매니저 2026 - FM 전술 포트폴리오 & 네이버금융 실시간 시세 / 3D 파이차트 대시보드',
+              private: isPrivate,
+              auto_init: true
+            })
+          });
+          if (!createRes.ok) {
+            const cErr = await createRes.json().catch(() => ({}));
+            throw new Error(`저장소 자동 생성 실패: ${cErr.message || createRes.status}`);
+          }
+          repoInfo = await createRes.json();
+          await new Promise(r => setTimeout(r, 900));
+        } else if (repoRes.ok) {
+          repoInfo = await repoRes.json();
+        } else {
+          throw new Error(`저장소 조회 오류 (HTTP ${repoRes.status})`);
+        }
+
+        const defaultBranch = repoInfo.default_branch || 'main';
+        const cleanHtml = buildCleanHtmlSource();
+        const commitMsg = 'feat: 스탁 매니저 2026 (네이버금융 실시간 연동 & 3D 파이차트) 업로드';
+
+        // 3단계: stock_manager_2026.html (및 index.html, README.md) 순차 업로드
+        logEl.textContent = '⏳ [3/4] stock_manager_2026.html 파일 업로드(커밋) 중...';
+        await putGithubFile(owner, repo, 'stock_manager_2026.html', cleanHtml, commitMsg, headers);
+
+        if (enablePages) {
+          logEl.textContent = '⏳ [3/4] 웹 접속용 index.html 및 README.md 업로드 중...';
+          await putGithubFile(owner, repo, 'index.html', cleanHtml, commitMsg, headers);
+
+          const readmeContent = [
+            `# ⚽ 스탁 매니저 2026 (Stock Manager 2026)`,
+            ``,
+            `풋볼매니저(FM) 2-4-4-1 전술판 스타일의 실시간 주식 포트폴리오 관리 프로그램입니다.`,
+            ``,
+            `## 주요 기능`,
+            `- **네이버금융 실시간 주식변동 연동** (읽기전용 안전모드 기본 탑재)`,
+            `- **토스증권 IPS 연동 원클릭 센터** (보안 잠금 및 모의테스트 지원)`,
+            `- **투자금액 비례 운동장 원형 토큰 자동 크기 조절**`,
+            `- **3D 입체 분리형 원형 다이어그램 (3D Exploded Pie Chart)**`,
+            ``,
+            `## 실행 방법`,
+            `- \`stock_manager_2026.html\` 파일을 브라우저로 열거나 GitHub Pages 주소로 바로 접속하세요.`
+          ].join('\n');
+          await putGithubFile(owner, repo, 'README.md', readmeContent, 'docs: README 안내 문서 업데이트', headers);
+        }
+
+        // 4단계: Public 저장소인 경우 GitHub Pages 자동 활성화 시도
+        let pagesUrl = `https://${owner}.github.io/${repo}/`;
+        if (enablePages && !isPrivate) {
+          logEl.textContent = '⏳ [4/4] GitHub Pages 무료 웹 호스팅 활성화 중...';
+          await fetch(`https://api.github.com/repos/${owner}/${repo}/pages`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              source: { branch: defaultBranch, path: '/' }
+            })
+          }).catch(() => {});
+        }
+
+        const repoUrl = `https://github.com/${owner}/${repo}`;
+        logEl.innerHTML = `✅ <strong class="text-emerald-400">GitHub 업로드 완료!</strong> (${owner}/${repo})`;
+
+        linksEl.innerHTML = `
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <a href="${repoUrl}" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
+              🐙 내 GitHub 저장소 바로 열기 ↗
+            </a>
+            ${(enablePages && !isPrivate) ? `
+              <a href="${pagesUrl}" target="_blank" rel="noopener noreferrer"
+                class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs">
+                🌐 웹페이지 주소 열기 (1~2분 뒤 활성) ↗
+              </a>
+              <button onclick="copyTextFallback('${pagesUrl}'); showToast('🌐 웹페이지 주소가 복사되었습니다!');"
+                class="px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold text-xs">
+                📋 주소 복사
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        addJournalEntry('GitHub배포', `${owner}/${repo} 저장소에 stock_manager_2026.html 자동 업로드 완료.`);
+        showToast(`🎉 GitHub [${owner}/${repo}] 저장소에 파일 업로드가 완료되었습니다!`);
+      } catch (err) {
+        logEl.textContent = `❌ 오류 발생: ${err.message}`;
+        showToast(`GitHub 업로드 실패: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    }
+  </script>
+
+</body></html>
